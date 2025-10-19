@@ -1,0 +1,18 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme. -->
+    <style name="Theme.LibreLivros" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <!-- Primary brand color. -->
+        <item name="colorPrimary">#73DE3A</item>
+        <item name="colorPrimaryVariant">#E6F7D9</item>
+        <item name="colorOnPrimary">#73DE3A</item>
+        <!-- Secondary brand color. -->
+        <item name="colorSecondary">#73DE3A</item>
+        <item name="colorSecondaryVariant">#73DE3A</item>
+        <item name="colorOnSecondary">#73DE3A</item>
+        <!-- Status bar color. -->
+        <item name="android:statusBarColor">@color/primaryGreen</item>
+        <!-- Customize your theme here. -->
+        <item name="android:windowTranslucentStatus">true</item>
+
+    </style>
+</resources>
