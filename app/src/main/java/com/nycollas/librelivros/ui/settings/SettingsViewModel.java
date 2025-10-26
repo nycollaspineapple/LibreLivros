@@ -1,16 +1,16 @@
-package com.nycollas.librelivros.ui.dashboard;
+package com.nycollas.librelivros.ui.settings;
 
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
-public class DashboardViewModel extends ViewModel {
+public class SettingsViewModel extends ViewModel {
 
     private final MutableLiveData<String> mText;
 
-    public DashboardViewModel() {
+    public SettingsViewModel() {
         mText = new MutableLiveData<>();
-        mText.setValue("Biblioteca Online");
+        mText.setValue("Configuracoes");
     }
 
     public LiveData<String> getText() {

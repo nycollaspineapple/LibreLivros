@@ -2,17 +2,17 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
 
     <item
-        android:id="@+id/navigation_home"
+        android:id="@+id/navigation_myboks"
         android:icon="@drawable/ic_book1_24"
-        android:title="@string/title_home" />
+        android:title="@string/title_mybooks" />
 
     <item
-        android:id="@+id/navigation_dashboard"
+        android:id="@+id/navigation_onlinelibrary"
         android:icon="@drawable/sharp_database_search_24"
-        android:title="@string/title_dashboard" />
+        android:title="@string/title_onlinelibrary" />
 
     <item
-        android:id="@+id/navigation_notifications"
+        android:id="@+id/navigation_settings"
         android:icon="@drawable/ic_settings_24"
-        android:title="@string/title_notifications" />
+        android:title="@string/title_settings" />
 </menu>

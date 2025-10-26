@@ -3,23 +3,23 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/mobile_navigation"
-    app:startDestination="@+id/navigation_home">
+    app:startDestination="@+id/navigation_mybooks">
 
     <fragment
-        android:id="@+id/navigation_home"
-        android:name="com.nycollas.librelivros.ui.home.HomeFragment"
-        android:label="@string/title_home"
-        tools:layout="@layout/fragment_home" />
+        android:id="@+id/navigation_mybooks"
+        android:name="com.nycollas.librelivros.ui.mybooks.MyBooksFragment"
+        android:label="@string/title_mybooks"
+        tools:layout="@layout/fragment_mybooks" />
 
     <fragment
-        android:id="@+id/navigation_dashboard"
-        android:name="com.nycollas.librelivros.ui.dashboard.DashboardFragment"
-        android:label="@string/title_dashboard"
-        tools:layout="@layout/fragment_dashboard" />
+        android:id="@+id/navigation_onlinelibrary"
+        android:name="com.nycollas.librelivros.ui.onlinelibrary.OnlineLibraryFragment"
+        android:label="@string/title_onlinelibrary"
+        tools:layout="@layout/fragment_onlinelibrary" />
 
     <fragment
-        android:id="@+id/navigation_notifications"
-        android:name="com.nycollas.librelivros.ui.notifications.NotificationsFragment"
-        android:label="@string/title_notifications"
-        tools:layout="@layout/fragment_notifications" />
+        android:id="@+id/navigation_settings"
+        android:name="com.nycollas.librelivros.ui.settings.SettingsFragment"
+        android:label="@string/title_settings"
+        tools:layout="@layout/fragment_settings" />
 </navigation>

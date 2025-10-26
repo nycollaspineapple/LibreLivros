@@ -1,4 +1,4 @@
-package com.nycollas.librelivros.ui.dashboard;
+package com.nycollas.librelivros.ui.onlinelibrary;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -10,21 +10,21 @@ import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.nycollas.librelivros.databinding.FragmentDashboardBinding;
+import com.nycollas.librelivros.databinding.FragmentOnlinelibraryBinding;
 
-public class DashboardFragment extends Fragment {
+public class OnlineLibraryFragment extends Fragment {
 
-    private FragmentDashboardBinding binding;
+    private FragmentOnlinelibraryBinding binding;
 
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
 
-        DashboardViewModel dashboardViewModel = new ViewModelProvider(this).get(DashboardViewModel.class);
+        OnlineLibraryViewModel onlineLibraryViewModel = new ViewModelProvider(this).get(OnlineLibraryViewModel.class);
 
-        binding = FragmentDashboardBinding.inflate(inflater, container, false);
+        binding = FragmentOnlinelibraryBinding.inflate(inflater, container, false);
         View root = binding.getRoot();
 
         final TextView textView = binding.textDashboard;
-        dashboardViewModel.getText().observe(getViewLifecycleOwner(), textView::setText);
+        onlineLibraryViewModel.getText().observe(getViewLifecycleOwner(), textView::setText);
         return root;
     }
 
