@@ -2,7 +2,7 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
 
     <item
-        android:id="@+id/navigation_myboks"
+        android:id="@+id/navigation_mybooks"
         android:icon="@drawable/ic_book1_24"
         android:title="@string/title_mybooks" />
 
