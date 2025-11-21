@@ -10,6 +10,7 @@ public class Book {
         this.releaseYear = releaseYear;
         this.synopsis = synopsis;
         this.coverUrl = coverUrl;
+        this.pages = pages;
     }
 
     public String getTitle() {
