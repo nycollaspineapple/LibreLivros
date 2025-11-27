@@ -3,8 +3,9 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:padding="16dp">
+    android:layout_height="wrap_content"
+    android:padding="16dp"
+    android:layout_marginBottom="16dp">
 
     <ImageView
         android:layout_width="120dp"
@@ -15,22 +16,22 @@
         />
 
     <TextView
-        android:id="@+id/bookTitle"
+        android:id="@+id/title"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:text="Título do Livro"
         android:textStyle="bold"
-        app:layout_constraintStart_toEndOf="@+id/bookCover"
-        app:layout_constraintTop_toTopOf="@+id/bookCover"
+        app:layout_constraintStart_toEndOf="@id/bookCover"
+        app:layout_constraintTop_toTopOf="@id/bookCover"
         android:paddingLeft="8dp" />
 
     <TextView
-        android:id="@+id/textAuthor"
+        android:id="@+id/author"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:text="Autor"
-        app:layout_constraintStart_toEndOf="@+id/bookCover"
-        app:layout_constraintTop_toBottomOf="@+id/bookTitle"
+        app:layout_constraintStart_toEndOf="@id/bookCover"
+        app:layout_constraintTop_toBottomOf="@id/title"
         android:paddingLeft="8dp" />
 
     <TextView
@@ -38,9 +39,9 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="96dp"
-        android:text="52 páginas"
-        app:layout_constraintStart_toEndOf="@+id/bookCover"
-        app:layout_constraintTop_toBottomOf="@+id/textAuthor"
+        android:text="Quantidade de páginas"
+        app:layout_constraintStart_toEndOf="@id/bookCover"
+        app:layout_constraintTop_toBottomOf="@id/author"
         android:paddingLeft="8dp" />
 
     <TextView
@@ -48,9 +49,9 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:text="1992"
-        app:layout_constraintStart_toEndOf="@+id/bookCover"
-        app:layout_constraintTop_toBottomOf="@+id/pages"
+        android:text="Ano de lancamento"
+        app:layout_constraintStart_toEndOf="@id/bookCover"
+        app:layout_constraintTop_toBottomOf="@id/pages"
         android:paddingLeft="8dp" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

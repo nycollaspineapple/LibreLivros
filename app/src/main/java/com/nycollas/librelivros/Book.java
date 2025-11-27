@@ -1,15 +1,16 @@
 package com.nycollas.librelivros;
 
-public class Book {
-    String title, author, synopsis, coverUrl;
-    int pages, releaseYear;
+import androidx.annotation.Nullable;
 
-    public Book(String title, String author, String synopsis, String coverUrl, int pages, int releaseYear) {
+public class Book {
+    String title, author, synopsis, cover, pages, releaseYear;
+
+    public Book(String title, String author, @Nullable String synopsis, String cover, String pages, String releaseYear) {
         this.title = title;
         this.author = author;
         this.releaseYear = releaseYear;
         this.synopsis = synopsis;
-        this.coverUrl = coverUrl;
+        this.cover = cover;
         this.pages = pages;
     }
 
@@ -23,12 +24,12 @@ public class Book {
         return synopsis;
     }
     public String getCoverUrl() {
-        return coverUrl;
+        return cover;
     }
-    public int getPages() {
+    public String getPages() {
         return pages;
     }
-    public int getReleaseYear() {
+    public String getReleaseYear() {
         return releaseYear;
     }
 }

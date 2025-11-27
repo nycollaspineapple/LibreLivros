@@ -22,4 +22,29 @@
         android:name="com.nycollas.librelivros.ui.settings.SettingsFragment"
         android:label="@string/title_settings"
         tools:layout="@layout/fragment_settings" />
+
+    <fragment
+        android:id="@+id/BookDetailsFragment"
+        android:name="com.nycollas.librelivros.ui.bookDetails.BookDetailsFragment"
+        android:label="Detalhes do Livro">
+        <argument
+            android:name="title"
+            app:argType="string" />
+        <argument
+            android:name="author"
+            app:argType="string" />
+        <argument
+            android:name="cover"
+            app:argType="string" />
+        <argument
+            android:name="pages"
+            app:argType="string" />
+        <argument
+            android:name="releaseYear"
+            app:argType="string" />
+        <argument
+            android:name="synopsis"
+            app:argType="string"
+            android:defaultValue=""/>
+    </fragment>
 </navigation>

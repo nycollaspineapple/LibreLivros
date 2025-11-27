@@ -2,6 +2,8 @@ package com.nycollas.librelivros.ui.bookDetails;
 
 import android.os.Bundle;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import android.view.LayoutInflater;
@@ -10,11 +12,10 @@ import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import com.bumptech.glide.Glide;
 import com.nycollas.librelivros.R;
 
 public class BookDetailsFragment extends Fragment {
-    ImageView bookCover;
-    TextView bookTitle, bookAuthor, bookYear, bookSynopsis;
 
     public BookDetailsFragment() {
         // Required empty public constructor
@@ -26,42 +27,34 @@ public class BookDetailsFragment extends Fragment {
 
     }
 
+    @Nullable
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
-                             Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_book_details, container, false);
-    }
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
 
-    // getters and setters
-    public TextView getBookAuthor() {
-        return bookAuthor;
-    }
-    public void setBookAuthor(TextView bookAuthor) {
-        this.bookAuthor = bookAuthor;
-    }
-    public ImageView getBookCover() {
-        return bookCover;
-    }
-    public void setBookCover(ImageView bookCover) {
-        this.bookCover = bookCover;
-    }
-    public TextView getBookSynopsis() {
-        return bookSynopsis;
-    }
-    public void setBookSynopsis(TextView bookSynopsis) {
-        this.bookSynopsis = bookSynopsis;
-    }
-    public TextView getBookTitle() {
-        return bookTitle;
-    }
-    public void setBookTitle(TextView bookTitle) {
-        this.bookTitle = bookTitle;
-    }
-    public TextView getBookYear() {
-        return bookYear;
-    }
-    public void setBookYear(TextView bookYear) {
-        this.bookYear = bookYear;
+        View view = inflater.inflate(R.layout.fragment_book_details, container, false);
+
+        // Bind views
+        TextView title = view.findViewById(R.id.title);
+        TextView author = view.findViewById(R.id.author);
+        TextView synopsis = view.findViewById(R.id.synopsis);
+        TextView pages = view.findViewById(R.id.pages);
+        TextView year = view.findViewById(R.id.releaseYear);
+        ImageView cover = view.findViewById(R.id.bookCover);
+
+        // Get navigation arguments
+        Bundle args = getArguments();
+        if (args != null) {
+            title.setText(args.getString("title"));
+            author.setText(args.getString("author"));
+            synopsis.setText(args.getString("synopsis"));
+            pages.setText(args.getString("pages") + " páginas");
+            year.setText(String.valueOf(args.getString("releaseYear")));
+
+            Glide.with(requireContext())
+                    .load(args.getString("cover"))
+                    .into(cover);
+        }
+
+        return view;
     }
 }
