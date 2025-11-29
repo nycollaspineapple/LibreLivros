@@ -6,8 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/lightGreen"
-    android:paddingTop="?attr/actionBarSize"
-    >
+    android:paddingTop="?attr/actionBarSize">
 
     <!-- header -->
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -74,9 +73,24 @@
             app:layout_constraintBottom_toTopOf="@id/releaseYear"
             app:layout_constraintStart_toEndOf="@id/bookCover" />
 
+        <com.google.android.material.button.MaterialButton
+            android:layout_width="55dp"
+            android:layout_height="50dp"
+            android:backgroundTint="@color/white"
+            android:text="Ler"
+            android:textAllCaps="false"
+            android:textColor="@color/black"
+            android:textIsSelectable="false"
+            app:layout_constraintBottom_toBottomOf="@+id/releaseYear"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="1.0"
+            app:layout_constraintStart_toEndOf="@+id/releaseYear" />
+
+
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <ScrollView
+        android:id="@+id/scrollView3"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:fillViewport="true"
@@ -86,10 +100,10 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            tools:layout_editor_absoluteX="0dp"
-            tools:layout_editor_absoluteY="245dp"
+            android:orientation="vertical"
             android:padding="16dp"
-            android:orientation="vertical">
+            tools:layout_editor_absoluteX="0dp"
+            tools:layout_editor_absoluteY="245dp">
 
             <TextView
                 android:layout_width="wrap_content"
@@ -102,12 +116,35 @@
                 android:id="@+id/synopsis"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text=""
+                android:text="Sinopse aqui."
                 android:textSize="16sp"
                 tools:layout_editor_absoluteY="35dp" />
-
         </LinearLayout>
     </ScrollView>
+
+    <ImageButton
+        android:id="@+id/downloadButton"
+        android:layout_width="50dp"
+        android:layout_height="50dp"
+        android:padding="0dp"
+        android:backgroundTint="@color/blue"
+        android:layout_margin="16dp"
+        android:src="@drawable/ic_arrow_downward_24"
+        app:layout_constraintBottom_toTopOf="@+id/nav_view"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:tint="@color/white" />
+
+    <ImageButton
+        android:id="@+id/deleteButton"
+        android:layout_width="50dp"
+        android:layout_height="50dp"
+        android:padding="0dp"
+        android:backgroundTint="@color/red"
+        android:layout_margin="16dp"
+        android:src="@drawable/ic_delete_24"
+        app:layout_constraintBottom_toTopOf="@+id/nav_view"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:tint="@color/white" />
 
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/nav_view"
@@ -119,7 +156,6 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintRight_toRightOf="parent"
-        app:menu="@menu/bottom_nav_menu"
-        />
+        app:menu="@menu/bottom_nav_menu" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -4,4 +4,6 @@
     <color name="lightGreen">#E6F7D9</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="blue">#006FFF</color>
+    <color name="red">#FF3D3D</color>
 </resources>
