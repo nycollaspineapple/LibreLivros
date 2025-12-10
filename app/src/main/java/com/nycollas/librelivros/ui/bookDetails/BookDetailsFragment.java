@@ -9,6 +9,7 @@ import androidx.fragment.app.Fragment;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -53,6 +54,24 @@ public class BookDetailsFragment extends Fragment {
             Glide.with(requireContext())
                     .load(args.getString("cover"))
                     .into(cover);
+        }
+
+        String source = getArguments().getString("source", "online"); // padrão é online
+
+        ImageButton readBtn = view.findViewById(R.id.readButton);
+        ImageButton downloadBtn = view.findViewById(R.id.downloadButton);
+        ImageButton deleteBtn = view.findViewById(R.id.deleteButton);
+
+        if (source.equals("local")) {
+            // livro local → ler + deletar
+            readBtn.setVisibility(View.VISIBLE);
+            deleteBtn.setVisibility(View.VISIBLE);
+            downloadBtn.setVisibility(View.GONE);
+        } else {
+            // livro online → download
+            downloadBtn.setVisibility(View.VISIBLE);
+            readBtn.setVisibility(View.GONE);
+            deleteBtn.setVisibility(View.GONE);
         }
 
         return view;

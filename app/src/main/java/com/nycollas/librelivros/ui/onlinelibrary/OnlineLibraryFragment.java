@@ -51,6 +51,8 @@ public class OnlineLibraryFragment extends Fragment {
             bundle.putString("pages", book.getPages());
             bundle.putString("releaseYear", book.getReleaseYear());
 
+            bundle.putString("source", "online");
+
             // Navega usando o Navigation Component corretamente
             Navigation.findNavController(requireView()).navigate(R.id.BookDetailsFragment, bundle);
         });

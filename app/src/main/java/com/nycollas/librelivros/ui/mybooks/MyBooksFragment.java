@@ -55,6 +55,8 @@ public class MyBooksFragment extends Fragment {
             bundle.putString("pages", book.getPages());
             bundle.putString("releaseYear", book.getReleaseYear());
 
+            bundle.putString("source", "local");
+
             NavHostFragment.findNavController(MyBooksFragment.this).navigate(R.id.BookDetailsFragment, bundle);
 
         });
