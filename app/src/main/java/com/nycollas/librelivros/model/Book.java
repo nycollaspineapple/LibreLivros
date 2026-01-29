@@ -1,4 +1,4 @@
-package com.nycollas.librelivros;
+package com.nycollas.librelivros.model;
 
 import androidx.annotation.Nullable;
 

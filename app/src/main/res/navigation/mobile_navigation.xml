@@ -47,4 +47,9 @@
             app:argType="string"
             android:defaultValue=""/>
     </fragment>
+
+    <fragment
+        android:id="@+id/PdfReaderFragment"
+        android:name="com.nycollas.librelivros.ui.reader.PdfReaderFragment"
+        android:label="PdfReader"/>
 </navigation>

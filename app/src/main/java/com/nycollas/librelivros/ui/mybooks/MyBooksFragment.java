@@ -7,16 +7,14 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import androidx.navigation.Navigation;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.nycollas.librelivros.Book;
-import com.nycollas.librelivros.BookAdapter;
+import com.nycollas.librelivros.model.Book;
+import com.nycollas.librelivros.adapter.BookAdapter;
 import com.nycollas.librelivros.R;
 import com.nycollas.librelivros.databinding.FragmentMybooksBinding;
-import com.nycollas.librelivros.ui.bookDetails.BookDetailsFragment;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -5,10 +5,13 @@ import android.os.Bundle;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.navigation.NavController;
+import androidx.navigation.Navigation;
 
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -74,6 +77,12 @@ public class BookDetailsFragment extends Fragment {
             deleteBtn.setVisibility(View.GONE);
         }
 
+        ImageButton startReadingBtn = view.findViewById(R.id.readButton);
+
+        startReadingBtn.setOnClickListener(v -> {
+            NavController navController = Navigation.findNavController(v);
+            navController.navigate(R.id.PdfReaderFragment);
+        });
         return view;
     }
 }

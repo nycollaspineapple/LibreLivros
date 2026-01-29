@@ -1,4 +1,4 @@
-package com.nycollas.librelivros;
+package com.nycollas.librelivros.adapter;
 
 import android.content.Context;
 import android.os.Bundle;
@@ -8,6 +8,9 @@ import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
 import com.bumptech.glide.Glide;
+import com.nycollas.librelivros.R;
+import com.nycollas.librelivros.model.Book;
+
 import androidx.annotation.NonNull;
 import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.RecyclerView;
