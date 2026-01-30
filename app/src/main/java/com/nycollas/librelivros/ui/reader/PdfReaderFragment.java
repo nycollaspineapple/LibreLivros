@@ -2,6 +2,7 @@ package com.nycollas.librelivros.ui.reader;
 
 import android.graphics.Bitmap;
 import android.graphics.pdf.PdfRenderer;
+import android.os.AsyncTask;
 import android.os.Bundle;
 import android.os.ParcelFileDescriptor;
 import android.view.LayoutInflater;
@@ -12,8 +13,7 @@ import android.content.res.AssetManager;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
+import androidx.viewpager2.widget.ViewPager2;
 
 import com.nycollas.librelivros.R;
 
@@ -28,6 +28,7 @@ public class PdfReaderFragment extends Fragment {
 
     private PdfRenderer pdfRenderer;
     private ParcelFileDescriptor fileDescriptor;
+    private PdfAdapter adapter;
 
     @Nullable
     @Override
@@ -38,40 +39,58 @@ public class PdfReaderFragment extends Fragment {
 
         View view = inflater.inflate(R.layout.fragment_pdf_reader, container, false);
 
-        RecyclerView recyclerView = view.findViewById(R.id.pdfRecycler);
-        recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+        ViewPager2 pager = view.findViewById(R.id.pdfPager);
 
-        List<Bitmap> pages = new ArrayList<>();
+        // Inicializa adapter com lista vazia
+        adapter = new PdfAdapter();
+        pager.setAdapter(adapter);
 
-        try {
-            copyPdfFromAssets();
-
-            File pdfFile = new File(requireContext().getFilesDir(), "teste.pdf");
-            fileDescriptor = ParcelFileDescriptor.open(pdfFile, ParcelFileDescriptor.MODE_READ_ONLY);
-            pdfRenderer = new PdfRenderer(fileDescriptor);
-
-            for (int i = 0; i < pdfRenderer.getPageCount(); i++) {
-                PdfRenderer.Page page = pdfRenderer.openPage(i);
-
-                Bitmap bitmap = Bitmap.createBitmap(
-                        page.getWidth(),
-                        page.getHeight(),
-                        Bitmap.Config.ARGB_8888
-                );
-
-                page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
-                pages.add(bitmap);
-                page.close();
-            }
-
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-
-        PdfAdapter adapter = new PdfAdapter(pages);
-        recyclerView.setAdapter(adapter);
+        // Carrega PDF de forma assíncrona
+        new LoadPdfTask().execute();
 
         return view;
+    }
+
+    private class LoadPdfTask extends AsyncTask<Void, Void, List<Bitmap>> {
+
+        @Override
+        protected List<Bitmap> doInBackground(Void... voids) {
+            List<Bitmap> pages = new ArrayList<>();
+
+            try {
+                copyPdfFromAssets();
+
+                File pdfFile = new File(requireContext().getFilesDir(), "teste.pdf");
+                fileDescriptor = ParcelFileDescriptor.open(pdfFile, ParcelFileDescriptor.MODE_READ_ONLY);
+                pdfRenderer = new PdfRenderer(fileDescriptor);
+
+                for (int i = 0; i < pdfRenderer.getPageCount(); i++) {
+                    PdfRenderer.Page page = pdfRenderer.openPage(i);
+
+                    Bitmap bitmap = Bitmap.createBitmap(
+                            page.getWidth(),
+                            page.getHeight(),
+                            Bitmap.Config.ARGB_8888
+                    );
+
+                    page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
+                    pages.add(bitmap);
+                    page.close();
+                }
+
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+
+            return pages;
+        }
+
+        @Override
+        protected void onPostExecute(List<Bitmap> pages) {
+            super.onPostExecute(pages);
+            // Atualiza adapter com as páginas carregadas
+            adapter.setPages(pages);
+        }
     }
 
     private void copyPdfFromAssets() throws Exception {

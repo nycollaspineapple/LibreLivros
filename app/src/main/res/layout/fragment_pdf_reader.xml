@@ -5,9 +5,10 @@
     android:layout_height="match_parent"
     tools:context=".ui.reader.PdfReaderFragment">
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/pdfRecycler"
+    <androidx.viewpager2.widget.ViewPager2
+        android:id="@+id/pdfPager"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"/>
+        android:layout_height="match_parent"
+        android:orientation="horizontal"/>
 
 </FrameLayout>
