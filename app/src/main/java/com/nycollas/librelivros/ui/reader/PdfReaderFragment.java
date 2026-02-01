@@ -3,6 +3,7 @@ package com.nycollas.librelivros.ui.reader;
 import android.graphics.Bitmap;
 import android.graphics.pdf.PdfRenderer;
 import android.os.AsyncTask;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.ParcelFileDescriptor;
 import android.view.LayoutInflater;
@@ -12,6 +13,7 @@ import android.content.res.AssetManager;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 import androidx.viewpager2.widget.ViewPager2;
 
@@ -38,17 +40,68 @@ public class PdfReaderFragment extends Fragment {
             @Nullable Bundle savedInstanceState) {
 
         View view = inflater.inflate(R.layout.fragment_pdf_reader, container, false);
+        requireActivity().getWindow().setDecorFitsSystemWindows(false);
 
         ViewPager2 pager = view.findViewById(R.id.pdfPager);
 
-        // Inicializa adapter com lista vazia
+        ViewGroup.LayoutParams params = pager.getLayoutParams();
+        params.width = ViewGroup.LayoutParams.MATCH_PARENT;
+        params.height = ViewGroup.LayoutParams.MATCH_PARENT;
+        pager.setLayoutParams(params);
+
         adapter = new PdfAdapter();
         pager.setAdapter(adapter);
 
-        // Carrega PDF de forma assíncrona
         new LoadPdfTask().execute();
 
         return view;
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+
+        view.setOnSystemUiVisibilityChangeListener(visibility -> {
+            applyImmersiveMode();
+        });
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        applyImmersiveMode();
+
+        View bottomNav = requireActivity().findViewById(R.id.nav_view);
+        if (bottomNav != null) bottomNav.setVisibility(View.GONE);
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+
+        AppCompatActivity activity = (AppCompatActivity) requireActivity();
+
+        if (activity.getSupportActionBar() != null) {
+//            activity.getSupportActionBar().show();
+        }
+
+        // MOSTRA bottom navigation do app
+        View bottomNav = activity.findViewById(R.id.nav_view);
+        if (bottomNav != null) {
+            bottomNav.setVisibility(View.VISIBLE);
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            activity.getWindow().setDecorFitsSystemWindows(true);
+            activity.getWindow().getInsetsController().show(
+                    android.view.WindowInsets.Type.statusBars()
+                            | android.view.WindowInsets.Type.navigationBars()
+            );
+        } else {
+            activity.getWindow().getDecorView().setSystemUiVisibility(
+                    View.SYSTEM_UI_FLAG_VISIBLE
+            );
+        }
     }
 
     private class LoadPdfTask extends AsyncTask<Void, Void, List<Bitmap>> {
@@ -87,8 +140,6 @@ public class PdfReaderFragment extends Fragment {
 
         @Override
         protected void onPostExecute(List<Bitmap> pages) {
-            super.onPostExecute(pages);
-            // Atualiza adapter com as páginas carregadas
             adapter.setPages(pages);
         }
     }
@@ -118,5 +169,51 @@ public class PdfReaderFragment extends Fragment {
             if (pdfRenderer != null) pdfRenderer.close();
             if (fileDescriptor != null) fileDescriptor.close();
         } catch (Exception ignored) {}
+    }
+
+    private void hideSystemUI() {
+        View decorView = requireActivity().getWindow().getDecorView();
+        decorView.setSystemUiVisibility(
+                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                        | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                        | View.SYSTEM_UI_FLAG_FULLSCREEN
+                        | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                        | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                        | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+        );
+    }
+
+    private void showSystemUI() {
+        View decorView = requireActivity().getWindow().getDecorView();
+        decorView.setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+    }
+
+    private void applyImmersiveMode() {
+        AppCompatActivity activity = (AppCompatActivity) requireActivity();
+
+        if (activity.getSupportActionBar() != null) {
+            activity.getSupportActionBar().hide();
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            activity.getWindow().setDecorFitsSystemWindows(false);
+            activity.getWindow().getInsetsController().hide(
+                    android.view.WindowInsets.Type.statusBars()
+                            | android.view.WindowInsets.Type.navigationBars()
+            );
+            activity.getWindow().getInsetsController().setSystemBarsBehavior(
+                    android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            );
+        } else {
+            View decorView = activity.getWindow().getDecorView();
+            decorView.setSystemUiVisibility(
+                    View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                            | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                            | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                            | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                            | View.SYSTEM_UI_FLAG_FULLSCREEN
+                            | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+            );
+        }
     }
 }

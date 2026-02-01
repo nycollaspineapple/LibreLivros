@@ -44,8 +44,7 @@ public class PdfAdapter extends RecyclerView.Adapter<PdfAdapter.ViewHolder> {
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View v = LayoutInflater.from(parent.getContext())
-                .inflate(R.layout.item_pdf_page, parent, false);
+        View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_pdf_page, parent, false);
         return new ViewHolder(v);
     }
 
@@ -55,13 +54,13 @@ public class PdfAdapter extends RecyclerView.Adapter<PdfAdapter.ViewHolder> {
         holder.imageView.setImageBitmap(page);
 
         // Clique na página vai pra próxima
-        holder.imageView.setOnClickListener(v -> {
-            ViewPager2 pager = (ViewPager2) holder.itemView.getParent();
-            int next = holder.getAdapterPosition() + 1;
-            if (next < getItemCount()) {
-                pager.setCurrentItem(next, true);
-            }
-        });
+//        holder.imageView.setOnClickListener(v -> {
+//            ViewPager2 pager = (ViewPager2) holder.itemView.getParent();
+//            int next = holder.getAdapterPosition() + 1;
+//            if (next < getItemCount()) {
+//                pager.setCurrentItem(next, true);
+//            }
+//        });
     }
 
     @Override
