@@ -23,7 +23,6 @@
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintVertical_bias="0.022" />
 
-
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerScroll"
         android:layout_width="0dp"
@@ -33,5 +32,18 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/searchBar" />
+
+    <ImageButton
+        android:id="@+id/btnImportPdf"
+        android:layout_width="70dp"
+        android:layout_height="70dp"
+        android:layout_marginBottom="64dp"
+        android:contentDescription="Importar PDF"
+        android:scaleType="centerInside"
+        android:padding="8dp"
+        android:src="@drawable/ic_add_24"
+        android:backgroundTint="@color/blue"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
