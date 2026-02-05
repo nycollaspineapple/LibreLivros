@@ -13,10 +13,12 @@ import androidx.navigation.Navigation;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
+
+import java.io.File;
+import com.nycollas.librelivros.storage.LocalBookStorage;
 
 import com.bumptech.glide.Glide;
 import com.nycollas.librelivros.R;
@@ -78,6 +80,34 @@ public class BookDetailsFragment extends Fragment {
             readBtn.setVisibility(View.GONE);
             deleteBtn.setVisibility(View.GONE);
         }
+
+        deleteBtn.setOnClickListener(v -> {
+            if (args == null) return;
+
+            String filePath = args.getString("filePath");
+            if (filePath == null) return;
+
+            new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                    .setTitle("Excluir livro")
+                    .setMessage("Deseja realmente excluir este livro?")
+                    .setPositiveButton("Excluir", (dialog, which) -> {
+
+                        // apagar o PDF físico
+                        File file = new File(filePath);
+                        if (file.exists()) {
+                            file.delete();
+                        }
+
+                        // remover do armazenamento persistente
+                        LocalBookStorage.delete(requireContext(), filePath);
+
+                        // voltar para a lista
+                        NavController navController = Navigation.findNavController(v);
+                        navController.popBackStack();
+                    })
+                    .setNegativeButton("Cancelar", (dialog, which) -> dialog.dismiss())
+                    .show();
+        });
 
         ImageButton startReadingBtn = view.findViewById(R.id.readButton);
 

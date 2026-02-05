@@ -11,6 +11,7 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
 public class LocalBookStorage {
@@ -42,5 +43,20 @@ public class LocalBookStorage {
         } catch (Exception e) {
             return new ArrayList<>();
         }
+    }
+
+    public static void delete(Context context, String filePath) {
+        List<Book> books = load(context);
+
+        Iterator<Book> iterator = books.iterator();
+        while (iterator.hasNext()) {
+            Book book = iterator.next();
+            if (filePath.equals(book.getFilePath())) {
+                iterator.remove();
+                break;
+            }
+        }
+
+        save(context, books);
     }
 }
