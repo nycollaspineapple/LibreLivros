@@ -45,7 +45,7 @@ public class BookAdapter extends RecyclerView.Adapter<BookAdapter.BookViewHolder
         holder.releaseYear.setText(String.valueOf(book.getReleaseYear()));
 
         Glide.with(context)
-                .load(book.getCoverUrl())
+                .load(book.getCover())
                 .into(holder.cover);
 
         holder.itemView.setOnClickListener(v -> {
@@ -55,7 +55,7 @@ public class BookAdapter extends RecyclerView.Adapter<BookAdapter.BookViewHolder
                 Bundle bundle = new Bundle();
                 bundle.putString("title", book.getTitle());
                 bundle.putString("author", book.getAuthor());
-                bundle.putString("cover", book.getCoverUrl());
+                bundle.putString("cover", book.getCover());
                 bundle.putString("pages", book.getPages());
                 bundle.putString("releaseYear", book.getReleaseYear());
                 bundle.putString("synopsis", book.getSynopsis());

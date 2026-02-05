@@ -82,9 +82,12 @@ public class BookDetailsFragment extends Fragment {
         ImageButton startReadingBtn = view.findViewById(R.id.readButton);
 
         startReadingBtn.setOnClickListener(v -> {
+            Bundle bundle = new Bundle();
+            bundle.putString("filePath", args.getString("filePath"));
             NavController navController = Navigation.findNavController(v);
-            navController.navigate(R.id.PdfReaderFragment);
+            navController.navigate(R.id.PdfReaderFragment, bundle);
         });
+
         return view;
     }
 

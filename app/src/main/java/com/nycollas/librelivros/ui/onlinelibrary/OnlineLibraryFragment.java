@@ -47,7 +47,7 @@ public class OnlineLibraryFragment extends Fragment {
             bundle.putString("title", book.getTitle());
             bundle.putString("author", book.getAuthor());
             bundle.putString("synopsis", book.getSynopsis());
-            bundle.putString("cover", book.getCoverUrl());
+            bundle.putString("cover", book.getCover());
             bundle.putString("pages", book.getPages());
             bundle.putString("releaseYear", book.getReleaseYear());
 
