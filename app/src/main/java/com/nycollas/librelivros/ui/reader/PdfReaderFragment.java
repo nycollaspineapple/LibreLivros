@@ -9,6 +9,7 @@ import android.os.ParcelFileDescriptor;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ProgressBar;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -25,6 +26,8 @@ import java.util.List;
 public class PdfReaderFragment extends Fragment {
 
     private PdfRenderer pdfRenderer;
+    private ProgressBar loading;
+    private ViewPager2 pager;
     private ParcelFileDescriptor fileDescriptor;
     private PdfAdapter adapter;
     private String filePath;
@@ -38,29 +41,23 @@ public class PdfReaderFragment extends Fragment {
     ) {
 
         View view = inflater.inflate(R.layout.fragment_pdf_reader, container, false);
-        requireActivity().getWindow().setDecorFitsSystemWindows(false);
-//
-//        ViewPager2 pager = view.findViewById(R.id.pdfPager);
-//        pager.setLayoutParams(new ViewGroup.LayoutParams(
-//                ViewGroup.LayoutParams.MATCH_PARENT,
-//                ViewGroup.LayoutParams.MATCH_PARENT
-//        ));
+
+        pager = view.findViewById(R.id.pdfPager);
+        loading = view.findViewById(R.id.loading);
 
         adapter = new PdfAdapter();
-        ViewPager2 pager = view.findViewById(R.id.pdfPager);
         pager.setAdapter(adapter);
 
-        // pega o filepath
-        Bundle args = getArguments();
-        if (args == null || args.getString("filePath") == null) {
-            return view;
-        }
+        // loading visível enquanto carrega
+        loading.setVisibility(View.VISIBLE);
+        pager.setVisibility(View.INVISIBLE);
 
-        filePath = args.getString("filePath");
+        filePath = getArguments().getString("filePath");
 
         new LoadPdfTask().execute();
 
         return view;
+
     }
 
     private class LoadPdfTask extends AsyncTask<Void, Void, List<Bitmap>> {
@@ -106,6 +103,20 @@ public class PdfReaderFragment extends Fragment {
         @Override
         protected void onPostExecute(List<Bitmap> pages) {
             adapter.setPages(pages);
+
+            loading.animate()
+                    .alpha(0f)
+                    .setDuration(200)
+                    .withEndAction(() -> {
+                        loading.setVisibility(View.GONE);
+                        pager.setAlpha(0f);
+                        pager.setVisibility(View.VISIBLE);
+                        pager.animate()
+                                .alpha(1f)
+                                .setDuration(200)
+                                .start();
+                    })
+                    .start();
         }
     }
 
