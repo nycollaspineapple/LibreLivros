@@ -4,7 +4,6 @@
     <string name="title_onlinelibrary">Biblioteca Online</string>
     <string name="title_settings">Configurações</string>
     <string name="title_activity_main">MainActivity</string>
-    <!-- TODO: Remove or change this placeholder text -->
-    <string name="hello_blank_fragment">Hello blank fragment</string>
-    <!-- TODO: Remove or change this placeholder text -->
+    <string name="librelivros_ig">\@libre_livros</string>
+    <string name="support_email">librelivroscontato@gmail.com</string>
 </resources>
