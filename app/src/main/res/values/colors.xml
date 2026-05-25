@@ -1,7 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Brand -->
     <color name="primaryGreen">#73DE3A</color>
     <color name="lightGreen">#E6F7D9</color>
+
+    <!-- Backgrounds -->
+    <color name="colorBackground">#E6F7D9</color>
+    <color name="colorSurface">#F5F5F5</color>
+
+    <!-- Text -->
+    <color name="colorOnBackground">#000000</color>
+    <color name="colorOnSurface">#000000</color>
+
+    <!-- System -->
+    <color name="statusBar">#73DE3A</color>
+    <color name="navigationBar">#E6F7D9</color>
+
+    <!-- Extras -->
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <color name="blue">#006FFF</color>

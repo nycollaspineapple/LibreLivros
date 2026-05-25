@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="?attr/actionBarSize"
     android:background="@color/primaryGreen"
-    android:theme="@style/CardView.Light">
+    android:theme="@style/ThemeOverlay.MaterialComponents.ActionBar">
 
     <TextView
         android:id="@+id/toolBarText"
@@ -14,16 +14,17 @@
         android:text="@string/app_name"
         android:textStyle="bold"
         android:textSize="20sp"
-        android:layout_gravity="right"
-        android:layout_marginRight="16dp"/>
+        android:layout_gravity="end"
+        android:layout_marginEnd="16dp"
+        android:textColor="@color/black" />
 
     <ImageButton
         android:id="@+id/return_button"
         android:layout_width="40dp"
         android:layout_height="40dp"
         android:src="@drawable/ic_return_24"
-        android:background="@android:color/transparent"
+        android:background="?attr/selectableItemBackgroundBorderless"
         android:padding="8dp"
-        app:tint="@android:color/black" />
+        app:tint="@color/black" />
 
 </androidx.appcompat.widget.Toolbar>

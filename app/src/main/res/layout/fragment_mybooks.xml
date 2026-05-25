@@ -4,24 +4,41 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".ui.mybooks.MyBooksFragment"
+    android:background="@color/colorBackground"
     android:paddingLeft="16dp"
     android:paddingRight="16dp"
-    android:paddingTop="?attr/actionBarSize">
+    tools:context=".ui.mybooks.MyBooksFragment">
 
-    <SearchView
-        android:id="@+id/searchBar"
+    <LinearLayout
+        android:id="@+id/headerLayout"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:background="@color/white"
-        android:iconifiedByDefault="false"
-        android:queryHint="Buscar Livros no seu Dispositivo..."
-        app:layout_constraintBottom_toBottomOf="parent"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:paddingTop="24dp"
+        android:paddingBottom="16dp"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.022" />
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageView
+            android:id="@+id/headerIcon"
+            android:layout_width="80dp"
+            android:layout_height="80dp"
+            android:src="@drawable/ic_book1_24"
+            app:tint="@color/primaryGreen" />
+
+        <TextView
+            android:id="@+id/headerTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:text="Aqui ficam seus livros locais"
+            android:textColor="@color/colorOnBackground"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+    </LinearLayout>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerScroll"
@@ -31,20 +48,20 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/searchBar" />
+        app:layout_constraintTop_toBottomOf="@id/headerLayout" />
 
     <ImageButton
         android:id="@+id/btnImportPdf"
         android:layout_width="70dp"
         android:layout_height="70dp"
-        android:layout_marginBottom="64dp"
-        android:src="@drawable/ic_add_24"
-        app:tint="@android:color/white"
-        android:scaleType="centerInside"
-        android:padding="12dp"
+        android:layout_marginBottom="16dp"
         android:backgroundTint="@color/blue"
         android:contentDescription="Importar PDF"
+        android:padding="12dp"
+        android:scaleType="centerInside"
+        android:src="@drawable/ic_add_24"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        app:layout_constraintEnd_toEndOf="parent"
+        app:tint="@android:color/white" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
