@@ -5,13 +5,18 @@
         <item name="colorPrimary">#73DE3A</item>
         <item name="colorPrimaryVariant">#73de3a</item>
         <item name="colorOnPrimary">@color/black</item>
+        
         <!-- Secondary brand color. -->
         <item name="colorSecondary">#73de3a</item>
         <item name="colorSecondaryVariant">#73de3a</item>
         <item name="colorOnSecondary">#73de3a</item>
-        <!-- Status bar color. -->
-        <item name="android:statusBarColor">@color/black</item>
-        <!-- Customize your theme here. -->
-        <item name="android:windowTranslucentStatus">true</item>
+        
+        <!-- Status bar and Navigation bar color -->
+        <item name="android:statusBarColor">@color/primaryGreen</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:navigationBarColor">@color/colorSurface</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">false</item>
+        <item name="android:windowTranslucentStatus">false</item>
+        <item name="android:windowTranslucentNavigation">false</item>
     </style>
 </resources>

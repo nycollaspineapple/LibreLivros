@@ -3,16 +3,25 @@
     <style name="Theme.LibreLivros" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <!-- Primary brand color. -->
         <item name="colorPrimary">#73DE3A</item>
-        <item name="colorPrimaryVariant">#E6F7D9</item>
-        <item name="colorOnPrimary">#73DE3A</item>
+        <item name="colorPrimaryVariant">#60A21B</item>
+        <item name="colorOnPrimary">#000000</item>
+        
         <!-- Secondary brand color. -->
         <item name="colorSecondary">#73DE3A</item>
         <item name="colorSecondaryVariant">#73DE3A</item>
-        <item name="colorOnSecondary">#73DE3A</item>
-        <!-- Status bar color. -->
+        <item name="colorOnSecondary">#000000</item>
+        
+        <!-- Status bar color matches Toolbar -->
         <item name="android:statusBarColor">@color/primaryGreen</item>
         <item name="android:windowLightStatusBar">true</item>
-        <!-- Customize your theme here. -->
-<!--        <item name="android:windowTranslucentStatus">true</item>-->
+        
+        <!-- Navigation bar color -->
+        <item name="android:navigationBarColor">@color/colorSurface</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">true</item>
+
+        <!-- System window flags -->
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:windowTranslucentStatus">false</item>
+        <item name="android:windowTranslucentNavigation">false</item>
     </style>
 </resources>
