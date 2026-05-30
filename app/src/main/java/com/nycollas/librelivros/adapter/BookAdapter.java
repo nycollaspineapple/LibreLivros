@@ -42,7 +42,6 @@ public class BookAdapter extends RecyclerView.Adapter<BookAdapter.BookViewHolder
         holder.title.setText(book.getTitle());
         holder.author.setText(book.getAuthor());
         holder.pages.setText(book.getPages() + " páginas");
-        holder.releaseYear.setText(String.valueOf(book.getReleaseYear()));
 
         Glide.with(context)
                 .load(book.getCover())
@@ -57,8 +56,6 @@ public class BookAdapter extends RecyclerView.Adapter<BookAdapter.BookViewHolder
                 bundle.putString("author", book.getAuthor());
                 bundle.putString("cover", book.getCover());
                 bundle.putString("pages", book.getPages());
-                bundle.putString("releaseYear", book.getReleaseYear());
-                bundle.putString("synopsis", book.getSynopsis());
 
                 Navigation.findNavController(v).navigate(R.id.BookDetailsFragment, bundle);
             }
@@ -72,7 +69,7 @@ public class BookAdapter extends RecyclerView.Adapter<BookAdapter.BookViewHolder
 
     public static class BookViewHolder extends RecyclerView.ViewHolder {
         ImageView cover;
-        TextView title, author, pages, releaseYear;
+        TextView title, author, pages;
 
         public BookViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -81,7 +78,6 @@ public class BookAdapter extends RecyclerView.Adapter<BookAdapter.BookViewHolder
             title = itemView.findViewById(R.id.title);
             author = itemView.findViewById(R.id.author);
             pages = itemView.findViewById(R.id.pages);
-            releaseYear = itemView.findViewById(R.id.releaseYear);
         }
     }
 

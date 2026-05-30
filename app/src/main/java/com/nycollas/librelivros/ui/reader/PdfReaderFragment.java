@@ -1,6 +1,5 @@
 package com.nycollas.librelivros.ui.reader;
 
-import android.graphics.Bitmap;
 import android.graphics.pdf.PdfRenderer;
 import android.os.AsyncTask;
 import android.os.Build;
@@ -20,8 +19,6 @@ import androidx.viewpager2.widget.ViewPager2;
 import com.nycollas.librelivros.R;
 
 import java.io.File;
-import java.util.ArrayList;
-import java.util.List;
 
 public class PdfReaderFragment extends Fragment {
 
@@ -48,27 +45,23 @@ public class PdfReaderFragment extends Fragment {
         adapter = new PdfAdapter();
         pager.setAdapter(adapter);
 
-        // loading visível enquanto carrega
         loading.setVisibility(View.VISIBLE);
         pager.setVisibility(View.INVISIBLE);
 
         filePath = getArguments().getString("filePath");
 
-        new LoadPdfTask().execute();
+        new OpenPdfTask().execute();
 
         return view;
-
     }
 
-    private class LoadPdfTask extends AsyncTask<Void, Void, List<Bitmap>> {
+    private class OpenPdfTask extends AsyncTask<Void, Void, PdfRenderer> {
 
         @Override
-        protected List<Bitmap> doInBackground(Void... voids) {
-            List<Bitmap> pages = new ArrayList<>();
-
+        protected PdfRenderer doInBackground(Void... voids) {
             try {
                 File pdfFile = new File(filePath);
-                if (!pdfFile.exists()) return pages;
+                if (!pdfFile.exists()) return null;
 
                 fileDescriptor = ParcelFileDescriptor.open(
                         pdfFile,
@@ -76,33 +69,19 @@ public class PdfReaderFragment extends Fragment {
                 );
 
                 pdfRenderer = new PdfRenderer(fileDescriptor);
-
-                for (int i = 0; i < pdfRenderer.getPageCount(); i++) {
-                    PdfRenderer.Page page = pdfRenderer.openPage(i);
-
-                    Bitmap bitmap = Bitmap.createBitmap(
-                            page.getWidth(),
-                            page.getHeight(),
-                            Bitmap.Config.ARGB_8888
-                    );
-
-                    page.render(bitmap, null, null,
-                            PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
-
-                    pages.add(bitmap);
-                    page.close();
-                }
+                return pdfRenderer;
 
             } catch (Exception e) {
                 e.printStackTrace();
             }
-
-            return pages;
+            return null;
         }
 
         @Override
-        protected void onPostExecute(List<Bitmap> pages) {
-            adapter.setPages(pages);
+        protected void onPostExecute(PdfRenderer renderer) {
+            if (renderer != null) {
+                adapter.setRenderer(renderer);
+            }
 
             loading.animate()
                     .alpha(0f)

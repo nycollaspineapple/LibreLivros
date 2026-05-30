@@ -1,44 +1,34 @@
 package com.nycollas.librelivros.ui.reader;
 
 import android.graphics.Bitmap;
+import android.graphics.pdf.PdfRenderer;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
-import androidx.viewpager2.widget.ViewPager2;
 
+import com.github.chrisbanes.photoview.PhotoView;
 import com.nycollas.librelivros.R;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class PdfAdapter extends RecyclerView.Adapter<PdfAdapter.ViewHolder> {
 
-    private final List<Bitmap> pages = new ArrayList<>();
+    private PdfRenderer pdfRenderer;
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private static final float RENDER_SCALE = 2.5f; // Aumenta a qualidade para o zoom
 
-    public PdfAdapter() {
-        // Lista começa vazia, evita NullPointerException
-    }
+    public PdfAdapter() {}
 
-    // Permite atualizar a lista de páginas depois que o PDF for carregado
-    public void setPages(List<Bitmap> newPages) {
-        pages.clear();
-        if (newPages != null) {
-            pages.addAll(newPages);
-        }
+    public void setRenderer(PdfRenderer renderer) {
+        this.pdfRenderer = renderer;
         notifyDataSetChanged();
-    }
-
-    static class ViewHolder extends RecyclerView.ViewHolder {
-        ImageView imageView;
-
-        ViewHolder(View itemView) {
-            super(itemView);
-            imageView = itemView.findViewById(R.id.pageImage);
-        }
     }
 
     @NonNull
@@ -50,21 +40,41 @@ public class PdfAdapter extends RecyclerView.Adapter<PdfAdapter.ViewHolder> {
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        Bitmap page = pages.get(position);
-        holder.imageView.setImageBitmap(page);
+        if (pdfRenderer == null) return;
 
-        // Clique na página vai pra próxima
-//        holder.imageView.setOnClickListener(v -> {
-//            ViewPager2 pager = (ViewPager2) holder.itemView.getParent();
-//            int next = holder.getAdapterPosition() + 1;
-//            if (next < getItemCount()) {
-//                pager.setCurrentItem(next, true);
-//            }
-//        });
+        // Limpa a imagem anterior enquanto carrega a nova
+        holder.photoView.setImageBitmap(null);
+
+        // Renderiza a página em uma thread de fundo
+        executor.execute(() -> {
+            try {
+                PdfRenderer.Page page = pdfRenderer.openPage(position);
+
+                int width = (int) (page.getWidth() * RENDER_SCALE);
+                int height = (int) (page.getHeight() * RENDER_SCALE);
+
+                Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+                page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
+                page.close();
+
+                mainHandler.post(() -> holder.photoView.setImageBitmap(bitmap));
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        });
     }
 
     @Override
     public int getItemCount() {
-        return pages.size();
+        return pdfRenderer != null ? pdfRenderer.getPageCount() : 0;
+    }
+
+    static class ViewHolder extends RecyclerView.ViewHolder {
+        PhotoView photoView;
+
+        ViewHolder(View itemView) {
+            super(itemView);
+            photoView = itemView.findViewById(R.id.pageImage);
+        }
     }
 }

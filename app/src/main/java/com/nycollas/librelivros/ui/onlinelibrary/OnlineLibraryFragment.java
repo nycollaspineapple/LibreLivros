@@ -46,10 +46,8 @@ public class OnlineLibraryFragment extends Fragment {
             Bundle bundle = new Bundle();
             bundle.putString("title", book.getTitle());
             bundle.putString("author", book.getAuthor());
-            bundle.putString("synopsis", book.getSynopsis());
             bundle.putString("cover", book.getCover());
             bundle.putString("pages", book.getPages());
-            bundle.putString("releaseYear", book.getReleaseYear());
 
             bundle.putString("source", "online");
 
@@ -66,33 +64,25 @@ public class OnlineLibraryFragment extends Fragment {
                 "Titulo 1 Servidor",
                 "Autor 1 Servidor",
                 "",
-                "",
-                "10",
-                "2000"
+                "10"
         ));
         books.add(new Book(
                 "Titulo 2 Servidor",
                 "Autor 2 Servidor",
                 "",
-                "",
-                "16",
-                "1999"
+                "16"
         ));
         books.add(new Book(
                 "Titulo 3 Servidor",
                 "Autor 3 Servidor",
                 "",
-                "",
-                "786",
-                "1120"
+                "786"
         ));
         books.add(new Book(
                 "Titulo 4 Servidor",
                 "Autor 4 Servidor",
                 "",
-                "",
-                "238",
-                "1970"
+                "238"
         ));
 
         return books;

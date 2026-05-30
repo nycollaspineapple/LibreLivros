@@ -46,6 +46,7 @@ dependencies {
     implementation(libs.activity)
     implementation(libs.fragment)
     implementation(libs.glide)
+    implementation(libs.photoview)
     testImplementation(libs.junit)
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.core)

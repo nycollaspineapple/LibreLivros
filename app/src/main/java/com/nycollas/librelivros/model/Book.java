@@ -4,31 +4,22 @@ public class Book {
 
     private String title;
     private String author;
-    private String synopsis;
     private String cover;
     private String pages;
-    private String releaseYear;
     private String filePath;
 
     // Livro local
-    public Book(String title, String author, String synopsis,
-                String cover, String pages, String releaseYear,
-                String filePath) {
-
+    public Book(String title, String author, String cover, String pages, String filePath) {
         this.title = title;
         this.author = author;
-        this.synopsis = synopsis;
         this.cover = cover;
         this.pages = pages;
-        this.releaseYear = releaseYear;
         this.filePath = filePath;
     }
 
     // Livro online
-    public Book(String title, String author, String synopsis,
-                String cover, String pages, String releaseYear) {
-
-        this(title, author, synopsis, cover, pages, releaseYear, null);
+    public Book(String title, String author, String cover, String pages) {
+        this(title, author, cover, pages, null);
     }
 
     public String getFilePath() {
@@ -43,19 +34,11 @@ public class Book {
         return author;
     }
 
-    public String getSynopsis() {
-        return synopsis;
-    }
-
     public String getCover() {
         return cover;
     }
 
     public String getPages() {
         return pages;
-    }
-
-    public String getReleaseYear() {
-        return releaseYear;
     }
 }

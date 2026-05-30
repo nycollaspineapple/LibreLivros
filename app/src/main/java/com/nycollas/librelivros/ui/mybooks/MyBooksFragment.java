@@ -80,10 +80,8 @@ public class MyBooksFragment extends Fragment {
             Bundle bundle = new Bundle();
             bundle.putString("title", book.getTitle());
             bundle.putString("author", book.getAuthor());
-            bundle.putString("synopsis", book.getSynopsis());
             bundle.putString("cover", book.getCover());
             bundle.putString("pages", book.getPages());
-            bundle.putString("releaseYear", book.getReleaseYear());
             bundle.putString("source", "local");
             bundle.putString("filePath", book.getFilePath());
 
@@ -155,10 +153,8 @@ public class MyBooksFragment extends Fragment {
             Book book = new Book(
                     fileName.replace(".pdf", ""),
                     "Arquivo local",
-                    "",
                     coverPath,
                     String.valueOf(pageCount),
-                    "",
                     outFile.getAbsolutePath()
             );
 
@@ -169,43 +165,6 @@ public class MyBooksFragment extends Fragment {
 
         } catch (Exception e) {
             e.printStackTrace();
-        }
-    }
-
-    private String generatePdfCover(File pdfFile) {
-        try {
-            ParcelFileDescriptor fd =
-                    ParcelFileDescriptor.open(pdfFile, ParcelFileDescriptor.MODE_READ_ONLY);
-
-            PdfRenderer renderer = new PdfRenderer(fd);
-            PdfRenderer.Page page = renderer.openPage(0);
-
-            Bitmap bitmap = Bitmap.createBitmap(
-                    page.getWidth(),
-                    page.getHeight(),
-                    Bitmap.Config.ARGB_8888
-            );
-
-            page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
-
-            File coverFile = new File(
-                    requireContext().getFilesDir(),
-                    pdfFile.getName() + "_cover.png"
-            );
-
-            FileOutputStream out = new FileOutputStream(coverFile);
-            bitmap.compress(Bitmap.CompressFormat.PNG, 100, out);
-
-            out.close();
-            page.close();
-            renderer.close();
-            fd.close();
-
-            return coverFile.getAbsolutePath();
-
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
         }
     }
 

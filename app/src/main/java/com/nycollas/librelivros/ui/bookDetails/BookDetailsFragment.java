@@ -2,6 +2,13 @@ package com.nycollas.librelivros.ui.bookDetails;
 
 import android.os.Build;
 import android.os.Bundle;
+import android.text.Html;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ImageButton;
+import android.widget.ImageView;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -10,18 +17,11 @@ import androidx.fragment.app.Fragment;
 import androidx.navigation.NavController;
 import androidx.navigation.Navigation;
 
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ImageButton;
-import android.widget.ImageView;
-import android.widget.TextView;
-
-import java.io.File;
-import com.nycollas.librelivros.storage.LocalBookStorage;
-
 import com.bumptech.glide.Glide;
 import com.nycollas.librelivros.R;
+import com.nycollas.librelivros.storage.LocalBookStorage;
+
+import java.io.File;
 
 public class BookDetailsFragment extends Fragment {
 
@@ -32,7 +32,6 @@ public class BookDetailsFragment extends Fragment {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
     }
 
     @Nullable
@@ -42,34 +41,46 @@ public class BookDetailsFragment extends Fragment {
         View view = inflater.inflate(R.layout.fragment_book_details, container, false);
 
         // Bind views
-        TextView title = view.findViewById(R.id.title);
-        TextView author = view.findViewById(R.id.author);
-        TextView synopsis = view.findViewById(R.id.synopsis);
-        TextView pages = view.findViewById(R.id.pages);
-        TextView year = view.findViewById(R.id.releaseYear);
-        ImageView cover = view.findViewById(R.id.bookCover);
+        TextView titleView = view.findViewById(R.id.title);
+        TextView authorView = view.findViewById(R.id.author);
+        TextView pagesView = view.findViewById(R.id.pages);
+        ImageView coverView = view.findViewById(R.id.bookCover);
 
         // Get navigation arguments
         Bundle args = getArguments();
         if (args != null) {
-            title.setText(args.getString("title"));
-            author.setText(args.getString("author"));
-            synopsis.setText(args.getString("synopsis"));
-            pages.setText(args.getString("pages") + " páginas");
-            year.setText(String.valueOf(args.getString("releaseYear")));
+            String title = args.getString("title");
+            String author = args.getString("author");
+            String pages = args.getString("pages");
+            String cover = args.getString("cover");
+
+            String titleHtml = "<b>Título:</b> " + (title != null ? title : "Indisponível");
+            String authorHtml = "<b>Autor:</b> " + (author != null ? author : "Desconhecido");
+            String pagesHtml = "<b>Páginas:</b> " + (pages != null ? pages : "0");
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                titleView.setText(Html.fromHtml(titleHtml, Html.FROM_HTML_MODE_LEGACY));
+                authorView.setText(Html.fromHtml(authorHtml, Html.FROM_HTML_MODE_LEGACY));
+                pagesView.setText(Html.fromHtml(pagesHtml, Html.FROM_HTML_MODE_LEGACY));
+            } else {
+                titleView.setText(Html.fromHtml(titleHtml));
+                authorView.setText(Html.fromHtml(authorHtml));
+                pagesView.setText(Html.fromHtml(pagesHtml));
+            }
 
             Glide.with(requireContext())
-                    .load(args.getString("cover"))
-                    .into(cover);
+                    .load(cover)
+                    .placeholder(R.drawable.ic_book1_24)
+                    .into(coverView);
         }
 
-        String source = getArguments().getString("source", "online"); // padrão é online
+        String source = getArguments() != null ? getArguments().getString("source", "online") : "online";
 
         ImageButton readBtn = view.findViewById(R.id.readButton);
         ImageButton downloadBtn = view.findViewById(R.id.downloadButton);
         ImageButton deleteBtn = view.findViewById(R.id.deleteButton);
 
-        if (source.equals("local")) {
+        if ("local".equals(source)) {
             // livro local → ler + deletar
             readBtn.setVisibility(View.VISIBLE);
             deleteBtn.setVisibility(View.VISIBLE);
@@ -109,9 +120,8 @@ public class BookDetailsFragment extends Fragment {
                     .show();
         });
 
-        ImageButton startReadingBtn = view.findViewById(R.id.readButton);
-
-        startReadingBtn.setOnClickListener(v -> {
+        readBtn.setOnClickListener(v -> {
+            if (args == null) return;
             Bundle bundle = new Bundle();
             bundle.putString("filePath", args.getString("filePath"));
             NavController navController = Navigation.findNavController(v);
