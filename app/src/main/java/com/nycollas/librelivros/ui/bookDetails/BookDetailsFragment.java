@@ -28,13 +28,13 @@ import java.io.File;
 
 public class BookDetailsFragment extends Fragment {
 
+    private View progressContainer;
+    private TextView textProgress;
+    private TextView textPageStats;
+    private LinearProgressIndicator readingProgress;
+
     public BookDetailsFragment() {
         // Required empty public constructor
-    }
-
-    @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
     }
 
     @Nullable
@@ -49,10 +49,10 @@ public class BookDetailsFragment extends Fragment {
         TextView pagesView = view.findViewById(R.id.pages);
         ImageView coverView = view.findViewById(R.id.bookCover);
         
-        View progressContainer = view.findViewById(R.id.progressContainer);
-        TextView textProgress = view.findViewById(R.id.textProgress);
-        TextView textPageStats = view.findViewById(R.id.textPageStats);
-        LinearProgressIndicator readingProgress = view.findViewById(R.id.readingProgress);
+        progressContainer = view.findViewById(R.id.progressContainer);
+        textProgress = view.findViewById(R.id.textProgress);
+        textPageStats = view.findViewById(R.id.textPageStats);
+        readingProgress = view.findViewById(R.id.readingProgress);
 
         // Get navigation arguments
         Bundle args = getArguments();
@@ -61,8 +61,6 @@ public class BookDetailsFragment extends Fragment {
             String author = args.getString("author");
             String pagesStr = args.getString("pages");
             String cover = args.getString("cover");
-            String filePath = args.getString("filePath");
-            String source = args.getString("source", "online");
 
             String titleHtml = "<b>Título:</b> " + (title != null ? title : "Indisponível");
             String authorHtml = "<b>Autor:</b> " + (author != null ? author : "Desconhecido");
@@ -82,25 +80,6 @@ public class BookDetailsFragment extends Fragment {
                     .load(cover)
                     .placeholder(R.drawable.ic_book1_24)
                     .into(coverView);
-
-            // Mostrar progresso para livros locais
-            if ("local".equals(source) && filePath != null && pagesStr != null) {
-                try {
-                    int totalPages = Integer.parseInt(pagesStr);
-                    SharedPreferences prefs = requireActivity().getSharedPreferences("ReaderProgress", Context.MODE_PRIVATE);
-                    int lastPageIndex = prefs.getInt(filePath, -1);
-
-                    progressContainer.setVisibility(View.VISIBLE);
-                    
-                    int displayPage = (lastPageIndex == -1) ? 0 : (lastPageIndex + 1);
-                    int percent = (int) (((float) displayPage / totalPages) * 100);
-                    
-                    textProgress.setText("Sua leitura: " + percent + "%");
-                    textPageStats.setText(displayPage + " / " + totalPages);
-                    readingProgress.setProgress(percent);
-                    
-                } catch (Exception ignored) {}
-            }
         }
 
         String source = getArguments() != null ? getArguments().getString("source", "online") : "online";
@@ -155,6 +134,33 @@ public class BookDetailsFragment extends Fragment {
         return view;
     }
 
+    private void updateReadingProgress() {
+        Bundle args = getArguments();
+        if (args == null) return;
+
+        String source = args.getString("source", "online");
+        String filePath = args.getString("filePath");
+        String pagesStr = args.getString("pages");
+
+        if ("local".equals(source) && filePath != null && pagesStr != null) {
+            try {
+                int totalPages = Integer.parseInt(pagesStr);
+                SharedPreferences prefs = requireActivity().getSharedPreferences("ReaderProgress", Context.MODE_PRIVATE);
+                int lastPageIndex = prefs.getInt(filePath, -1);
+
+                progressContainer.setVisibility(View.VISIBLE);
+                
+                int displayPage = (lastPageIndex == -1) ? 0 : (lastPageIndex + 1);
+                int percent = (int) (((float) displayPage / totalPages) * 100);
+                
+                textProgress.setText("Sua leitura: " + percent + "%");
+                textPageStats.setText(displayPage + " / " + totalPages);
+                readingProgress.setProgress(percent);
+                
+            } catch (Exception ignored) {}
+        }
+    }
+
     @Override
     public void onResume() {
         super.onResume();
@@ -162,5 +168,8 @@ public class BookDetailsFragment extends Fragment {
         if (activity.getSupportActionBar() != null) {
             activity.getSupportActionBar().show();
         }
+        
+        // Atualiza a barra de progresso sempre que voltar para esta tela
+        updateReadingProgress();
     }
 }
