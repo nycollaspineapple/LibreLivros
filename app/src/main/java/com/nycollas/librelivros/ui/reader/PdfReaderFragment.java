@@ -1,5 +1,7 @@
 package com.nycollas.librelivros.ui.reader;
 
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.pdf.PdfRenderer;
 import android.os.AsyncTask;
 import android.os.Build;
@@ -8,7 +10,12 @@ import android.os.ParcelFileDescriptor;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.inputmethod.InputMethodManager;
+import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.ProgressBar;
+import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -29,6 +36,12 @@ public class PdfReaderFragment extends Fragment {
     private PdfAdapter adapter;
     private String filePath;
 
+    private TextView textPageCounter;
+    private EditText editPage;
+    private ImageButton btnJump;
+    private int totalPages = 0;
+    private SharedPreferences sharedPreferences;
+
     @Nullable
     @Override
     public View onCreateView(
@@ -41,6 +54,9 @@ public class PdfReaderFragment extends Fragment {
 
         pager = view.findViewById(R.id.pdfPager);
         loading = view.findViewById(R.id.loading);
+        textPageCounter = view.findViewById(R.id.textPageCounter);
+        editPage = view.findViewById(R.id.editPage);
+        btnJump = view.findViewById(R.id.btnJump);
 
         adapter = new PdfAdapter();
         pager.setAdapter(adapter);
@@ -48,11 +64,69 @@ public class PdfReaderFragment extends Fragment {
         loading.setVisibility(View.VISIBLE);
         pager.setVisibility(View.INVISIBLE);
 
-        filePath = getArguments().getString("filePath");
+        filePath = getArguments() != null ? getArguments().getString("filePath") : null;
+        sharedPreferences = requireActivity().getSharedPreferences("ReaderProgress", Context.MODE_PRIVATE);
+
+        pager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
+            @Override
+            public void onPageSelected(int position) {
+                super.onPageSelected(position);
+                updatePageCounter(position + 1);
+                saveProgress(position);
+            }
+        });
+
+        btnJump.setOnClickListener(v -> jumpToPage());
 
         new OpenPdfTask().execute();
 
         return view;
+    }
+
+    private void updatePageCounter(int currentPage) {
+        if (textPageCounter != null) {
+            textPageCounter.setText(currentPage + " / " + totalPages);
+        }
+    }
+
+    private void saveProgress(int pageIndex) {
+        if (filePath != null) {
+            sharedPreferences.edit().putInt(filePath, pageIndex).apply();
+        }
+    }
+
+    private int getSavedProgress() {
+        if (filePath != null) {
+            return sharedPreferences.getInt(filePath, 0);
+        }
+        return 0;
+    }
+
+    private void jumpToPage() {
+        String input = editPage.getText().toString().trim();
+        if (input.isEmpty()) return;
+
+        try {
+            int targetPage = Integer.parseInt(input);
+            if (targetPage >= 1 && targetPage <= totalPages) {
+                pager.setCurrentItem(targetPage - 1, false);
+                editPage.setText("");
+                editPage.clearFocus();
+                hideKeyboard();
+            } else {
+                Toast.makeText(getContext(), "Página inválida (1 - " + totalPages + ")", Toast.LENGTH_SHORT).show();
+            }
+        } catch (NumberFormatException e) {
+            Toast.makeText(getContext(), "Digite um número válido", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void hideKeyboard() {
+        View view = getActivity().getCurrentFocus();
+        if (view != null) {
+            InputMethodManager imm = (InputMethodManager) getActivity().getSystemService(Context.INPUT_METHOD_SERVICE);
+            imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
+        }
     }
 
     private class OpenPdfTask extends AsyncTask<Void, Void, PdfRenderer> {
@@ -60,6 +134,7 @@ public class PdfReaderFragment extends Fragment {
         @Override
         protected PdfRenderer doInBackground(Void... voids) {
             try {
+                if (filePath == null) return null;
                 File pdfFile = new File(filePath);
                 if (!pdfFile.exists()) return null;
 
@@ -80,7 +155,16 @@ public class PdfReaderFragment extends Fragment {
         @Override
         protected void onPostExecute(PdfRenderer renderer) {
             if (renderer != null) {
+                totalPages = renderer.getPageCount();
                 adapter.setRenderer(renderer);
+                
+                int lastPage = getSavedProgress();
+                if (lastPage < totalPages) {
+                    pager.setCurrentItem(lastPage, false);
+                    updatePageCounter(lastPage + 1);
+                } else {
+                    updatePageCounter(1);
+                }
             }
 
             loading.animate()

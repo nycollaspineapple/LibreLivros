@@ -1,5 +1,7 @@
 package com.nycollas.librelivros.ui.bookDetails;
 
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.Html;
@@ -18,6 +20,7 @@ import androidx.navigation.NavController;
 import androidx.navigation.Navigation;
 
 import com.bumptech.glide.Glide;
+import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.nycollas.librelivros.R;
 import com.nycollas.librelivros.storage.LocalBookStorage;
 
@@ -45,18 +48,25 @@ public class BookDetailsFragment extends Fragment {
         TextView authorView = view.findViewById(R.id.author);
         TextView pagesView = view.findViewById(R.id.pages);
         ImageView coverView = view.findViewById(R.id.bookCover);
+        
+        View progressContainer = view.findViewById(R.id.progressContainer);
+        TextView textProgress = view.findViewById(R.id.textProgress);
+        TextView textPageStats = view.findViewById(R.id.textPageStats);
+        LinearProgressIndicator readingProgress = view.findViewById(R.id.readingProgress);
 
         // Get navigation arguments
         Bundle args = getArguments();
         if (args != null) {
             String title = args.getString("title");
             String author = args.getString("author");
-            String pages = args.getString("pages");
+            String pagesStr = args.getString("pages");
             String cover = args.getString("cover");
+            String filePath = args.getString("filePath");
+            String source = args.getString("source", "online");
 
             String titleHtml = "<b>Título:</b> " + (title != null ? title : "Indisponível");
             String authorHtml = "<b>Autor:</b> " + (author != null ? author : "Desconhecido");
-            String pagesHtml = "<b>Páginas:</b> " + (pages != null ? pages : "0");
+            String pagesHtml = "<b>Páginas:</b> " + (pagesStr != null ? pagesStr : "0");
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                 titleView.setText(Html.fromHtml(titleHtml, Html.FROM_HTML_MODE_LEGACY));
@@ -72,6 +82,25 @@ public class BookDetailsFragment extends Fragment {
                     .load(cover)
                     .placeholder(R.drawable.ic_book1_24)
                     .into(coverView);
+
+            // Mostrar progresso para livros locais
+            if ("local".equals(source) && filePath != null && pagesStr != null) {
+                try {
+                    int totalPages = Integer.parseInt(pagesStr);
+                    SharedPreferences prefs = requireActivity().getSharedPreferences("ReaderProgress", Context.MODE_PRIVATE);
+                    int lastPageIndex = prefs.getInt(filePath, -1);
+
+                    progressContainer.setVisibility(View.VISIBLE);
+                    
+                    int displayPage = (lastPageIndex == -1) ? 0 : (lastPageIndex + 1);
+                    int percent = (int) (((float) displayPage / totalPages) * 100);
+                    
+                    textProgress.setText("Sua leitura: " + percent + "%");
+                    textPageStats.setText(displayPage + " / " + totalPages);
+                    readingProgress.setProgress(percent);
+                    
+                } catch (Exception ignored) {}
+            }
         }
 
         String source = getArguments() != null ? getArguments().getString("source", "online") : "online";
@@ -81,12 +110,10 @@ public class BookDetailsFragment extends Fragment {
         ImageButton deleteBtn = view.findViewById(R.id.deleteButton);
 
         if ("local".equals(source)) {
-            // livro local → ler + deletar
             readBtn.setVisibility(View.VISIBLE);
             deleteBtn.setVisibility(View.VISIBLE);
             downloadBtn.setVisibility(View.GONE);
         } else {
-            // livro online → download
             downloadBtn.setVisibility(View.VISIBLE);
             readBtn.setVisibility(View.GONE);
             deleteBtn.setVisibility(View.GONE);
@@ -102,19 +129,17 @@ public class BookDetailsFragment extends Fragment {
                     .setTitle("Excluir livro")
                     .setMessage("Deseja realmente excluir este livro?")
                     .setPositiveButton("Excluir", (dialog, which) -> {
-
-                        // apagar o PDF físico
                         File file = new File(filePath);
                         if (file.exists()) {
                             file.delete();
                         }
-
-                        // remover do armazenamento persistente
                         LocalBookStorage.delete(requireContext(), filePath);
+                        
+                        // Limpar progresso ao deletar
+                        requireActivity().getSharedPreferences("ReaderProgress", Context.MODE_PRIVATE)
+                                .edit().remove(filePath).apply();
 
-                        // voltar para a lista
-                        NavController navController = Navigation.findNavController(v);
-                        navController.popBackStack();
+                        Navigation.findNavController(v).popBackStack();
                     })
                     .setNegativeButton("Cancelar", (dialog, which) -> dialog.dismiss())
                     .show();
@@ -124,8 +149,7 @@ public class BookDetailsFragment extends Fragment {
             if (args == null) return;
             Bundle bundle = new Bundle();
             bundle.putString("filePath", args.getString("filePath"));
-            NavController navController = Navigation.findNavController(v);
-            navController.navigate(R.id.PdfReaderFragment, bundle);
+            Navigation.findNavController(v).navigate(R.id.PdfReaderFragment, bundle);
         });
 
         return view;
@@ -134,21 +158,9 @@ public class BookDetailsFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-
         AppCompatActivity activity = (AppCompatActivity) requireActivity();
         if (activity.getSupportActionBar() != null) {
             activity.getSupportActionBar().show();
-        }
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            activity.getWindow().setDecorFitsSystemWindows(true);
-            activity.getWindow().getInsetsController().show(
-                    android.view.WindowInsets.Type.statusBars()
-                            | android.view.WindowInsets.Type.navigationBars()
-            );
-        } else {
-            activity.getWindow().getDecorView()
-                    .setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
         }
     }
 }
