@@ -1,11 +1,9 @@
 package com.nycollas.librelivros.storage;
 
 import android.content.Context;
-
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.nycollas.librelivros.model.Book;
-
 import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
@@ -36,18 +34,39 @@ public class LocalBookStorage {
 
             FileReader reader = new FileReader(file);
             Type type = new TypeToken<List<Book>>(){}.getType();
-            List<Book> books = gson.fromJson(reader, type);
+            List<Book> rawBooks = gson.fromJson(reader, type);
             reader.close();
 
-            return books != null ? books : new ArrayList<>();
+            if (rawBooks == null) return new ArrayList<>();
+
+            List<Book> validBooks = new ArrayList<>();
+            boolean foundJunk = false;
+
+            for (Book b : rawBooks) {
+                // A book is valid only if it has a title and a file path
+                if (b != null && b.getTitle() != null && !b.getTitle().trim().isEmpty() 
+                    && b.getFilePath() != null && !b.getFilePath().trim().isEmpty()) {
+                    validBooks.add(b);
+                } else {
+                    foundJunk = true;
+                }
+            }
+
+            // If we found ghost books, overwrite the file immediately to delete them forever
+            if (foundJunk) {
+                save(context, validBooks);
+            }
+
+            return validBooks;
+
         } catch (Exception e) {
             return new ArrayList<>();
         }
     }
 
     public static void delete(Context context, String filePath) {
+        if (filePath == null) return;
         List<Book> books = load(context);
-
         Iterator<Book> iterator = books.iterator();
         while (iterator.hasNext()) {
             Book book = iterator.next();
@@ -56,7 +75,6 @@ public class LocalBookStorage {
                 break;
             }
         }
-
         save(context, books);
     }
 }

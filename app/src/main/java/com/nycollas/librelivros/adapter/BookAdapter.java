@@ -41,10 +41,11 @@ public class BookAdapter extends RecyclerView.Adapter<BookAdapter.BookViewHolder
 
         holder.title.setText(book.getTitle());
         holder.author.setText(book.getAuthor());
-        holder.pages.setText(book.getPages() + " páginas");
+        holder.pages.setText((book.getPages() != null ? book.getPages() : "0") + " páginas");
 
         Glide.with(context)
                 .load(book.getCover())
+                .placeholder(R.drawable.ic_book1_24)
                 .into(holder.cover);
 
         holder.itemView.setOnClickListener(v -> {
@@ -52,10 +53,13 @@ public class BookAdapter extends RecyclerView.Adapter<BookAdapter.BookViewHolder
                 listener.onBookClick(book);
             } else {
                 Bundle bundle = new Bundle();
+                bundle.putString("id", book.getId());
                 bundle.putString("title", book.getTitle());
                 bundle.putString("author", book.getAuthor());
                 bundle.putString("cover", book.getCover());
                 bundle.putString("pages", book.getPages());
+                bundle.putString("pdfUrl", book.getPdfUrl());
+                bundle.putString("filePath", book.getFilePath());
 
                 Navigation.findNavController(v).navigate(R.id.BookDetailsFragment, bundle);
             }

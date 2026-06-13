@@ -53,11 +53,12 @@ public class MyBooksFragment extends Fragment {
                     }
             );
 
+    @Nullable
     @Override
     public View onCreateView(
             @NonNull LayoutInflater inflater,
-            ViewGroup container,
-            Bundle savedInstanceState
+            @Nullable ViewGroup container,
+            @Nullable Bundle savedInstanceState
     ) {
         binding = FragmentMybooksBinding.inflate(inflater, container, false);
         return binding.getRoot();
@@ -67,17 +68,13 @@ public class MyBooksFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        RecyclerView recycler = binding.recyclerScroll;
-
-        localBooks.clear();
-        localBooks.addAll(LocalBookStorage.load(requireContext()));
-
         adapter = new BookAdapter(getContext(), localBooks);
-        recycler.setLayoutManager(new LinearLayoutManager(getContext()));
-        recycler.setAdapter(adapter);
+        binding.recyclerScroll.setLayoutManager(new LinearLayoutManager(getContext()));
+        binding.recyclerScroll.setAdapter(adapter);
 
         adapter.setOnBookClickListener(book -> {
             Bundle bundle = new Bundle();
+            bundle.putString("id", book.getId());
             bundle.putString("title", book.getTitle());
             bundle.putString("author", book.getAuthor());
             bundle.putString("cover", book.getCover());
@@ -89,11 +86,22 @@ public class MyBooksFragment extends Fragment {
                     .navigate(R.id.BookDetailsFragment, bundle);
         });
 
+        binding.btnImportPdf.setOnClickListener(v -> openPdfPicker());
+    }
+
+    private void loadLocalBooks() {
         localBooks.clear();
         localBooks.addAll(LocalBookStorage.load(requireContext()));
-        adapter.notifyDataSetChanged();
+        if (adapter != null) {
+            adapter.notifyDataSetChanged();
+        }
+    }
 
-        binding.btnImportPdf.setOnClickListener(v -> openPdfPicker());
+    @Override
+    public void onResume() {
+        super.onResume();
+        // Always refresh the list when returning to this screen
+        loadLocalBooks();
     }
 
     private void openPdfPicker() {
@@ -106,7 +114,6 @@ public class MyBooksFragment extends Fragment {
     private void importPdf(Uri uri) {
         try {
             String fileName = getFileName(uri);
-
             File outFile = new File(requireContext().getFilesDir(), fileName);
 
             InputStream in = requireContext().getContentResolver().openInputStream(uri);
@@ -126,41 +133,27 @@ public class MyBooksFragment extends Fragment {
             );
 
             int pageCount = renderer.getPageCount();
-
             PdfRenderer.Page page = renderer.openPage(0);
-
-            Bitmap bitmap = Bitmap.createBitmap(
-                    page.getWidth(),
-                    page.getHeight(),
-                    Bitmap.Config.ARGB_8888
-            );
-
+            Bitmap bitmap = Bitmap.createBitmap(page.getWidth(), page.getHeight(), Bitmap.Config.ARGB_8888);
             page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
             page.close();
             renderer.close();
 
-            File coverFile = new File(
-                    requireContext().getFilesDir(),
-                    fileName.replace(".pdf", ".png")
-            );
-
+            File coverFile = new File(requireContext().getFilesDir(), fileName.replace(".pdf", ".png"));
             FileOutputStream fos = new FileOutputStream(coverFile);
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, fos);
             fos.close();
 
-            String coverPath = coverFile.getAbsolutePath();
-
             Book book = new Book(
                     fileName.replace(".pdf", ""),
                     "Arquivo local",
-                    coverPath,
+                    coverFile.getAbsolutePath(),
                     String.valueOf(pageCount),
                     outFile.getAbsolutePath()
             );
 
             localBooks.add(book);
             adapter.notifyItemInserted(localBooks.size() - 1);
-
             LocalBookStorage.save(requireContext(), localBooks);
 
         } catch (Exception e) {
@@ -170,11 +163,7 @@ public class MyBooksFragment extends Fragment {
 
     private String getFileName(Uri uri) {
         String result = "arquivo.pdf";
-
-        Cursor cursor = requireContext()
-                .getContentResolver()
-                .query(uri, null, null, null, null);
-
+        Cursor cursor = requireContext().getContentResolver().query(uri, null, null, null, null);
         if (cursor != null) {
             int nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
             if (cursor.moveToFirst()) {
@@ -182,7 +171,6 @@ public class MyBooksFragment extends Fragment {
             }
             cursor.close();
         }
-
         return result;
     }
 
