@@ -10,6 +10,8 @@ import retrofit2.converter.gson.GsonConverterFactory;
 public class RetrofitClient {
 
     private static final String SUPABASE_KEY = BuildConfig.SUPABASE_KEY;
+
+    // URL do Projeto
     private static final String BASE_URL = "https://ddpmofcjtnyundvzibfu.supabase.co/rest/v1/";
 
     private static Retrofit retrofit = null;

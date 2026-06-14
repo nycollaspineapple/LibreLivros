@@ -6,7 +6,7 @@ import retrofit2.Call;
 import retrofit2.http.GET;
 
 public interface ApiService {
-    // Added select=* which is required by Supabase to return all columns
+    // retornar todas as colunas da tabela Livros
     @GET("livros?select=*")
     Call<List<Book>> getBooks();
 }

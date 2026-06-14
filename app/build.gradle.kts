@@ -4,7 +4,6 @@ plugins {
     alias(libs.plugins.android.application)
 }
 
-// Load local.properties
 val localProperties = Properties()
 val localPropertiesFile = rootProject.file("local.properties")
 if (localPropertiesFile.exists()) {
@@ -23,8 +22,6 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        
-        // Create the constant in BuildConfig
         buildConfigField("String", "SUPABASE_KEY", "\"${localProperties.getProperty("supabase.key")}\"")
     }
 
@@ -43,7 +40,7 @@ android {
     }
     buildFeatures {
         viewBinding = true
-        buildConfig = true // Enable BuildConfig
+        buildConfig = true
     }
 }
 
@@ -60,10 +57,14 @@ dependencies {
     implementation(libs.glide)
     implementation(libs.photoview)
     
+    // REST API
     implementation(libs.retrofit)
     implementation(libs.retrofit.gson)
     implementation(libs.okhttp)
     implementation(libs.okhttp.logging)
+
+    // Pull to Refresh
+    implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.ext.junit)

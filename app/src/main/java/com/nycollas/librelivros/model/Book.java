@@ -7,25 +7,26 @@ public class Book {
     @SerializedName("id")
     private String id;
     
-    @SerializedName(value = "titulo")
+    @SerializedName(value = "title", alternate = {"titulo", "nome", "name"})
     private String title;
     
-    @SerializedName(value = "autor")
+    @SerializedName(value = "author", alternate = {"autor"})
     private String author;
     
-    @SerializedName(value = "url-da-capa")
+    @SerializedName(value = "cover", alternate = {"cover_url", "url-da-capa", "capa_url", "capa"})
     private String cover;
     
-    @SerializedName(value = "paginas")
+    @SerializedName(value = "pages", alternate = {"paginas", "qtd_paginas"})
     private String pages;
     
-    @SerializedName(value = "url-do-livro")
+    @SerializedName(value = "pdfUrl", alternate = {"pdf_url", "url-do-livro", "url_pdf"})
     private String pdfUrl;
     
     private String filePath;
 
     public Book() {}
 
+    // Local constructor
     public Book(String title, String author, String cover, String pages, String filePath) {
         this.title = title;
         this.author = author;

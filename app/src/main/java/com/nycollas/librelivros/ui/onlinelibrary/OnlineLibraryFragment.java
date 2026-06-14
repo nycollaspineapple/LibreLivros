@@ -18,6 +18,7 @@ import com.nycollas.librelivros.adapter.BookAdapter;
 import com.nycollas.librelivros.databinding.FragmentOnlinelibraryBinding;
 import com.nycollas.librelivros.model.Book;
 import com.nycollas.librelivros.network.RetrofitClient;
+import com.nycollas.librelivros.storage.LocalBookStorage;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -43,7 +44,15 @@ public class OnlineLibraryFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         setupRecyclerView();
-        fetchBooksFromApi();
+        
+        // Setup Swipe to Refresh color
+        binding.swipeRefresh.setColorSchemeResources(R.color.primaryGreen);
+        binding.swipeRefresh.setOnRefreshListener(this::fetchBooksFromApi);
+        
+        // Initial fetch
+        if (onlineBooks.isEmpty()) {
+            fetchBooksFromApi();
+        }
     }
 
     private void setupRecyclerView() {
@@ -52,6 +61,16 @@ public class OnlineLibraryFragment extends Fragment {
         binding.recyclerScroll.setAdapter(adapter);
 
         adapter.setOnBookClickListener(book -> {
+            // DUPLICATE DETECTION: Check if book exists locally
+            List<Book> localBooks = LocalBookStorage.load(requireContext());
+            String localPath = null;
+            for (Book lb : localBooks) {
+                if (lb.getTitle().equalsIgnoreCase(book.getTitle())) {
+                    localPath = lb.getFilePath();
+                    break;
+                }
+            }
+
             Bundle bundle = new Bundle();
             bundle.putString("id", book.getId());
             bundle.putString("title", book.getTitle());
@@ -59,7 +78,13 @@ public class OnlineLibraryFragment extends Fragment {
             bundle.putString("cover", book.getCover());
             bundle.putString("pages", book.getPages());
             bundle.putString("pdfUrl", book.getPdfUrl());
-            bundle.putString("source", "online");
+            
+            if (localPath != null) {
+                bundle.putString("source", "local");
+                bundle.putString("filePath", localPath);
+            } else {
+                bundle.putString("source", "online");
+            }
 
             Navigation.findNavController(requireView()).navigate(R.id.BookDetailsFragment, bundle);
         });
@@ -68,6 +93,7 @@ public class OnlineLibraryFragment extends Fragment {
     private void fetchBooksFromApi() {
         if (binding == null) return;
         
+        // Show centered green loading bar
         binding.loadingApi.setVisibility(View.VISIBLE);
         binding.textEmpty.setVisibility(View.GONE);
 
@@ -76,34 +102,22 @@ public class OnlineLibraryFragment extends Fragment {
             public void onResponse(Call<List<Book>> call, Response<List<Book>> response) {
                 if (!isAdded() || binding == null) return;
 
+                binding.swipeRefresh.setRefreshing(false);
                 binding.loadingApi.setVisibility(View.GONE);
-                Log.d(TAG, "Resposta: " + response.code());
 
-                if (response.isSuccessful()) {
+                if (response.isSuccessful() && response.body() != null) {
                     List<Book> books = response.body();
-                    
-                    if (books != null) {
-                        Log.d(TAG, "Conectado! Itens encontrados: " + books.size());
-                        
-                        // Mostra um toast para você saber o que está acontecendo
-                        Toast.makeText(getContext(), "Livros carregados: " + books.size(), Toast.LENGTH_SHORT).show();
-                        
-                        onlineBooks.clear();
-                        onlineBooks.addAll(books);
-                        adapter.notifyDataSetChanged();
+                    onlineBooks.clear();
+                    onlineBooks.addAll(books);
+                    adapter.notifyDataSetChanged();
 
-                        if (onlineBooks.isEmpty()) {
-                            binding.textEmpty.setVisibility(View.VISIBLE);
-                            binding.textEmpty.setText("Lista vazia. Verifique se há dados na tabela 'livros' do Supabase.");
-                        }
+                    if (onlineBooks.isEmpty()) {
+                        binding.textEmpty.setVisibility(View.VISIBLE);
+                        binding.textEmpty.setText("Nenhum livro disponível no momento.");
                     }
                 } else {
-                    String errorLog = "Erro: " + response.code();
-                    Log.e(TAG, errorLog);
-                    Toast.makeText(getContext(), "Erro de servidor: " + response.code(), Toast.LENGTH_LONG).show();
                     binding.textEmpty.setVisibility(View.VISIBLE);
-                    binding.textEmpty.setText("Erro de autorização (401/403). Verifique sua chave no local.properties.");
-                    Log.d(TAG, "Resposta: " + response.code());
+                    binding.textEmpty.setText("Erro ao carregar livros: " + response.code());
                 }
             }
 
@@ -111,11 +125,10 @@ public class OnlineLibraryFragment extends Fragment {
             public void onFailure(Call<List<Book>> call, Throwable t) {
                 if (!isAdded() || binding == null) return;
                 
+                binding.swipeRefresh.setRefreshing(false);
                 binding.loadingApi.setVisibility(View.GONE);
-                Log.e(TAG, "Falha: " + t.getMessage());
-                Toast.makeText(getContext(), "Erro de rede: " + t.getMessage(), Toast.LENGTH_LONG).show();
                 binding.textEmpty.setVisibility(View.VISIBLE);
-                binding.textEmpty.setText("Não foi possível conectar ao servidor.");
+                binding.textEmpty.setText("Falha na conexão. Verifique sua internet.");
             }
         });
     }

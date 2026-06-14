@@ -17,6 +17,7 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.Navigation;
@@ -42,6 +43,12 @@ public class BookDetailsFragment extends Fragment {
     private TextView textProgress;
     private TextView textPageStats;
     private LinearProgressIndicator readingProgress;
+    private LinearProgressIndicator downloadProgress;
+    private ImageButton readBtn, downloadBtn, deleteBtn;
+    
+    private String currentFilePath;
+    private String currentSource;
+
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
@@ -61,13 +68,20 @@ public class BookDetailsFragment extends Fragment {
         textProgress = view.findViewById(R.id.textProgress);
         textPageStats = view.findViewById(R.id.textPageStats);
         readingProgress = view.findViewById(R.id.readingProgress);
+        downloadProgress = view.findViewById(R.id.downloadProgress);
 
-        Bundle args = getArguments();
-        if (args != null) {
-            String title = args.getString("title");
-            String author = args.getString("author");
-            String pagesStr = args.getString("pages");
-            String cover = args.getString("cover");
+        readBtn = view.findViewById(R.id.readButton);
+        downloadBtn = view.findViewById(R.id.downloadButton);
+        deleteBtn = view.findViewById(R.id.deleteButton);
+
+        Bundle bundle = getArguments();
+        if (bundle != null) {
+            String title = bundle.getString("title");
+            String author = bundle.getString("author");
+            String pagesStr = bundle.getString("pages");
+            String cover = bundle.getString("cover");
+            currentFilePath = bundle.getString("filePath");
+            currentSource = bundle.getString("source", "online");
 
             String titleHtml = "<b>Título:</b> " + (title != null ? title : "Indisponível");
             String authorHtml = "<b>Autor:</b> " + (author != null ? author : "Desconhecido");
@@ -84,14 +98,25 @@ public class BookDetailsFragment extends Fragment {
             }
 
             Glide.with(requireContext()).load(cover).placeholder(R.drawable.ic_book1_24).into(coverView);
+            
+            updateActionButtons("local".equals(currentSource));
         }
 
-        String source = args != null ? args.getString("source", "online") : "online";
-        ImageButton readBtn = view.findViewById(R.id.readButton);
-        ImageButton downloadBtn = view.findViewById(R.id.downloadButton);
-        ImageButton deleteBtn = view.findViewById(R.id.deleteButton);
+        downloadBtn.setOnClickListener(v -> downloadBook(bundle));
+        deleteBtn.setOnClickListener(v -> deleteBook());
+        readBtn.setOnClickListener(v -> {
+            if (currentFilePath != null) {
+                Bundle readBundle = new Bundle();
+                readBundle.putString("filePath", currentFilePath);
+                Navigation.findNavController(v).navigate(R.id.PdfReaderFragment, readBundle);
+            }
+        });
 
-        if ("local".equals(source)) {
+        return view;
+    }
+
+    private void updateActionButtons(boolean isLocal) {
+        if (isLocal) {
             readBtn.setVisibility(View.VISIBLE);
             deleteBtn.setVisibility(View.VISIBLE);
             downloadBtn.setVisibility(View.GONE);
@@ -100,18 +125,6 @@ public class BookDetailsFragment extends Fragment {
             readBtn.setVisibility(View.GONE);
             deleteBtn.setVisibility(View.GONE);
         }
-
-        downloadBtn.setOnClickListener(v -> downloadBook(args));
-        deleteBtn.setOnClickListener(v -> deleteBook(args, v));
-        readBtn.setOnClickListener(v -> {
-            if (args != null && args.getString("filePath") != null) {
-                Bundle bundle = new Bundle();
-                bundle.putString("filePath", args.getString("filePath"));
-                Navigation.findNavController(v).navigate(R.id.PdfReaderFragment, bundle);
-            }
-        });
-
-        return view;
     }
 
     private void downloadBook(Bundle args) {
@@ -124,7 +137,8 @@ public class BookDetailsFragment extends Fragment {
             return;
         }
 
-        Toast.makeText(getContext(), "Iniciando download: " + title, Toast.LENGTH_SHORT).show();
+        downloadProgress.setVisibility(View.VISIBLE);
+        downloadProgress.setProgress(0);
 
         executor.execute(() -> {
             try {
@@ -132,13 +146,20 @@ public class BookDetailsFragment extends Fragment {
                 HttpURLConnection connection = (HttpURLConnection) url.openConnection();
                 connection.connect();
 
+                int fileLength = connection.getContentLength();
                 File file = new File(requireContext().getFilesDir(), title.replaceAll("[^a-zA-Z0-9.-]", "_") + ".pdf");
                 InputStream input = connection.getInputStream();
                 FileOutputStream output = new FileOutputStream(file);
 
                 byte[] data = new byte[4096];
+                long total = 0;
                 int count;
                 while ((count = input.read(data)) != -1) {
+                    total += count;
+                    if (fileLength > 0) {
+                        int progress = (int) (total * 100 / fileLength);
+                        mainHandler.post(() -> downloadProgress.setProgress(progress));
+                    }
                     output.write(data, 0, count);
                 }
 
@@ -146,59 +167,80 @@ public class BookDetailsFragment extends Fragment {
                 input.close();
 
                 mainHandler.post(() -> {
+                    downloadProgress.setVisibility(View.GONE);
+                    currentFilePath = file.getAbsolutePath();
+                    currentSource = "local";
+                    
                     List<Book> localBooks = LocalBookStorage.load(requireContext());
                     localBooks.add(new Book(
                             title,
                             args.getString("author"),
                             args.getString("cover"),
                             args.getString("pages"),
-                            file.getAbsolutePath()
+                            currentFilePath
                     ));
                     LocalBookStorage.save(requireContext(), localBooks);
-                    Toast.makeText(getContext(), "Download concluído!", Toast.LENGTH_LONG).show();
-                    Navigation.findNavController(requireView()).popBackStack();
+                    
+                    showDownloadFinishedPopup();
                 });
 
             } catch (Exception e) {
-                mainHandler.post(() -> Toast.makeText(getContext(), "Erro no download: " + e.getMessage(), Toast.LENGTH_SHORT).show());
+                mainHandler.post(() -> {
+                    downloadProgress.setVisibility(View.GONE);
+                    Toast.makeText(getContext(), "Erro no download: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                });
             }
         });
     }
 
-    private void deleteBook(Bundle args, View v) {
-        if (args == null) return;
-        String filePath = args.getString("filePath");
-        new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+    private void showDownloadFinishedPopup() {
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Download Concluído")
+                .setMessage("Seu livro já foi baixado e pode ser acessado pela tela Meus Livros")
+                .setPositiveButton("OK", (dialog, which) -> {
+                    // Navigate back to library as requested
+                    Navigation.findNavController(requireView()).navigate(R.id.navigation_onlinelibrary);
+                })
+                .setCancelable(false)
+                .show();
+    }
+
+    private void deleteBook() {
+        if (currentFilePath == null) return;
+        new AlertDialog.Builder(requireContext())
                 .setTitle("Excluir livro")
                 .setMessage("Deseja realmente excluir este livro?")
                 .setPositiveButton("Excluir", (dialog, which) -> {
-                    if (filePath != null) {
-                        File file = new File(filePath);
-                        if (file.exists()) file.delete();
-                        LocalBookStorage.delete(requireContext(), filePath);
-                        requireActivity().getSharedPreferences("ReaderProgress", Context.MODE_PRIVATE).edit().remove(filePath).apply();
-                    }
-                    Navigation.findNavController(v).popBackStack();
+                    File file = new File(currentFilePath);
+                    if (file.exists()) file.delete();
+                    LocalBookStorage.delete(requireContext(), currentFilePath);
+                    requireActivity().getSharedPreferences("ReaderProgress", Context.MODE_PRIVATE).edit().remove(currentFilePath).apply();
+                    
+                    Toast.makeText(getContext(), "Livro excluído", Toast.LENGTH_SHORT).show();
+                    // Navigate back to My Books as requested
+                    Navigation.findNavController(requireView()).navigate(R.id.navigation_mybooks);
                 })
                 .setNegativeButton("Cancelar", null)
                 .show();
     }
 
     private void updateReadingProgress() {
+        if (progressContainer == null) return;
+        
         Bundle args = getArguments();
-        if (args == null) return;
+        if (args == null || currentFilePath == null) {
+            progressContainer.setVisibility(View.GONE);
+            return;
+        }
 
-        String source = args.getString("source", "online");
-        String filePath = args.getString("filePath");
         String pagesStr = args.getString("pages");
 
-        if ("local".equals(source) && filePath != null && pagesStr != null) {
+        if ("local".equals(currentSource) && pagesStr != null) {
             try {
                 int totalPages = Integer.parseInt(pagesStr);
-                // SAFETY: Prevent division by zero crash
                 if (totalPages > 0) {
                     SharedPreferences prefs = requireActivity().getSharedPreferences("ReaderProgress", Context.MODE_PRIVATE);
-                    int lastPageIndex = prefs.getInt(filePath, -1);
+                    int lastPageIndex = prefs.getInt(currentFilePath, -1);
                     progressContainer.setVisibility(View.VISIBLE);
                     int displayPage = (lastPageIndex == -1) ? 0 : (lastPageIndex + 1);
                     int percent = (int) (((float) displayPage / totalPages) * 100);
