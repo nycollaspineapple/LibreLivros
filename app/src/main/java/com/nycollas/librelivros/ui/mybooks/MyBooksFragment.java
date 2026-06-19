@@ -7,11 +7,14 @@ import android.graphics.Bitmap;
 import android.graphics.pdf.PdfRenderer;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.ParcelFileDescriptor;
 import android.provider.OpenableColumns;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -32,13 +35,18 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class MyBooksFragment extends Fragment {
 
     private FragmentMybooksBinding binding;
     private BookAdapter adapter;
     private final List<Book> localBooks = new ArrayList<>();
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
     private final ActivityResultLauncher<Intent> pickPdfLauncher =
             registerForActivityResult(
@@ -87,11 +95,33 @@ public class MyBooksFragment extends Fragment {
         });
 
         binding.btnImportPdf.setOnClickListener(v -> openPdfPicker());
+        
+        loadLocalBooks();
     }
 
     private void loadLocalBooks() {
+        if (binding == null) return;
+        
+        List<Book> loaded = LocalBookStorage.load(requireContext());
+        
+        // Ordenar alfabeticamente por título
+        Collections.sort(loaded, (b1, b2) -> {
+            if (b1.getTitle() == null) return 1;
+            if (b2.getTitle() == null) return -1;
+            return b1.getTitle().compareToIgnoreCase(b2.getTitle());
+        });
+        
         localBooks.clear();
-        localBooks.addAll(LocalBookStorage.load(requireContext()));
+        localBooks.addAll(loaded);
+        
+        if (localBooks.isEmpty()) {
+            binding.textEmpty.setVisibility(View.VISIBLE);
+            binding.recyclerScroll.setVisibility(View.GONE);
+        } else {
+            binding.textEmpty.setVisibility(View.GONE);
+            binding.recyclerScroll.setVisibility(View.VISIBLE);
+        }
+        
         if (adapter != null) {
             adapter.notifyDataSetChanged();
         }
@@ -100,7 +130,6 @@ public class MyBooksFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        // Always refresh the list when returning to this screen
         loadLocalBooks();
     }
 
@@ -112,58 +141,80 @@ public class MyBooksFragment extends Fragment {
     }
 
     private void importPdf(Uri uri) {
-        try {
-            String fileName = getFileName(uri);
-            File outFile = new File(requireContext().getFilesDir(), fileName);
+        binding.loadingImport.setVisibility(View.VISIBLE);
+        binding.btnImportPdf.setEnabled(false);
 
-            InputStream in = requireContext().getContentResolver().openInputStream(uri);
-            FileOutputStream out = new FileOutputStream(outFile);
+        executor.execute(() -> {
+            try {
+                String fileName = getFileName(uri);
+                File outFile = new File(requireContext().getFilesDir(), fileName);
 
-            byte[] buffer = new byte[1024];
-            int read;
-            while ((read = in.read(buffer)) != -1) {
-                out.write(buffer, 0, read);
+                InputStream in = requireContext().getContentResolver().openInputStream(uri);
+                FileOutputStream out = new FileOutputStream(outFile);
+
+                byte[] buffer = new byte[4096];
+                int read;
+                while ((read = in.read(buffer)) != -1) {
+                    out.write(buffer, 0, read);
+                }
+                in.close();
+                out.close();
+
+                PdfRenderer renderer = new PdfRenderer(
+                        ParcelFileDescriptor.open(outFile, ParcelFileDescriptor.MODE_READ_ONLY)
+                );
+
+                int pageCount = renderer.getPageCount();
+                PdfRenderer.Page page = renderer.openPage(0);
+                
+                // Alta resolução para a capa (2.0f scale)
+                float scale = 2.0f;
+                Bitmap bitmap = Bitmap.createBitmap((int)(page.getWidth() * scale), (int)(page.getHeight() * scale), Bitmap.Config.ARGB_8888);
+                page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
+                page.close();
+                renderer.close();
+
+                File coverFile = new File(requireContext().getFilesDir(), fileName.replace(".pdf", ".png"));
+                FileOutputStream fos = new FileOutputStream(coverFile);
+                bitmap.compress(Bitmap.CompressFormat.PNG, 100, fos);
+                fos.close();
+
+                Book book = new Book(
+                        fileName.replace(".pdf", ""),
+                        "Arquivo local",
+                        coverFile.getAbsolutePath(),
+                        String.valueOf(pageCount),
+                        outFile.getAbsolutePath()
+                );
+
+                List<Book> currentList = LocalBookStorage.load(requireContext());
+                currentList.add(book);
+                LocalBookStorage.save(requireContext(), currentList);
+                
+                mainHandler.post(() -> {
+                    binding.loadingImport.setVisibility(View.GONE);
+                    binding.btnImportPdf.setEnabled(true);
+                    loadLocalBooks();
+                    Toast.makeText(getContext(), "Livro importado com sucesso!", Toast.LENGTH_SHORT).show();
+                });
+
+            } catch (Exception e) {
+                e.printStackTrace();
+                mainHandler.post(() -> {
+                    binding.loadingImport.setVisibility(View.GONE);
+                    binding.btnImportPdf.setEnabled(true);
+                    Toast.makeText(getContext(), "Erro ao importar livro", Toast.LENGTH_SHORT).show();
+                });
             }
-
-            in.close();
-            out.close();
-
-            PdfRenderer renderer = new PdfRenderer(
-                    ParcelFileDescriptor.open(outFile, ParcelFileDescriptor.MODE_READ_ONLY)
-            );
-
-            int pageCount = renderer.getPageCount();
-            PdfRenderer.Page page = renderer.openPage(0);
-            Bitmap bitmap = Bitmap.createBitmap(page.getWidth(), page.getHeight(), Bitmap.Config.ARGB_8888);
-            page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
-            page.close();
-            renderer.close();
-
-            File coverFile = new File(requireContext().getFilesDir(), fileName.replace(".pdf", ".png"));
-            FileOutputStream fos = new FileOutputStream(coverFile);
-            bitmap.compress(Bitmap.CompressFormat.PNG, 100, fos);
-            fos.close();
-
-            Book book = new Book(
-                    fileName.replace(".pdf", ""),
-                    "Arquivo local",
-                    coverFile.getAbsolutePath(),
-                    String.valueOf(pageCount),
-                    outFile.getAbsolutePath()
-            );
-
-            localBooks.add(book);
-            adapter.notifyItemInserted(localBooks.size() - 1);
-            LocalBookStorage.save(requireContext(), localBooks);
-
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        });
     }
 
     private String getFileName(Uri uri) {
         String result = "arquivo.pdf";
-        Cursor cursor = requireContext().getContentResolver().query(uri, null, null, null, null);
+        Cursor cursor = requireContext()
+                .getContentResolver()
+                .query(uri, null, null, null, null);
+
         if (cursor != null) {
             int nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
             if (cursor.moveToFirst()) {

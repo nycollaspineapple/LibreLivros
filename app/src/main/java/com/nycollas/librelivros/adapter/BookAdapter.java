@@ -15,17 +15,43 @@ import androidx.annotation.NonNull;
 import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class BookAdapter extends RecyclerView.Adapter<BookAdapter.BookViewHolder> {
 
     private List<Book> books;
+    private List<Book> booksFull; // Copy for filtering
     private Context context;
     private OnBookClickListener listener;
 
     public BookAdapter(Context context, List<Book> books) {
         this.context = context;
         this.books = books;
+        this.booksFull = new ArrayList<>(books);
+    }
+
+    public void updateList(List<Book> newList) {
+        this.books = newList;
+        this.booksFull = new ArrayList<>(newList);
+        notifyDataSetChanged();
+    }
+
+    public void filter(String text) {
+        List<Book> filteredList = new ArrayList<>();
+        if (text == null || text.isEmpty()) {
+            filteredList.addAll(booksFull);
+        } else {
+            String filterPattern = text.toLowerCase().trim();
+            for (Book item : booksFull) {
+                if (item.getTitle() != null && item.getTitle().toLowerCase().contains(filterPattern) ||
+                    item.getAuthor() != null && item.getAuthor().toLowerCase().contains(filterPattern)) {
+                    filteredList.add(item);
+                }
+            }
+        }
+        this.books = filteredList;
+        notifyDataSetChanged();
     }
 
     @NonNull

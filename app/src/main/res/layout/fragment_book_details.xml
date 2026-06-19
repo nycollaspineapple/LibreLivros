@@ -7,22 +7,63 @@
     android:layout_height="match_parent"
     android:background="@color/colorBackground">
 
-    <!-- Download bar at the very top, exactly below the status bar/toolbar -->
-    <com.google.android.material.progressindicator.LinearProgressIndicator
-        android:id="@+id/downloadProgress"
+    <!-- Container for Download Info -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/downloadContainer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="#F5F5F5"
+        android:elevation="4dp"
         android:visibility="gone"
-        app:indicatorColor="@color/blue"
         app:layout_constraintTop_toTopOf="parent"
-        app:trackThickness="4dp"
-        tools:progress="50"
-        tools:visibility="visible" />
+        tools:visibility="visible">
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/downloadProgress"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:indicatorColor="@color/blue"
+            app:layout_constraintTop_toTopOf="parent"
+            app:trackThickness="12dp"
+            tools:progress="50" />
+
+        <TextView
+            android:id="@+id/textDownloadSize"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="8dp"
+            android:text="0.0 MB / 0.0 MB"
+            android:textColor="@color/black"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/downloadProgress" />
+
+        <ImageButton
+            android:id="@+id/btnCancelDownload"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginEnd="16dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:padding="8dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_delete_24"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/downloadProgress"
+            app:tint="@color/red" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:padding="24dp">
+        android:layout_height="0dp"
+        android:padding="24dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/downloadContainer">
 
         <ImageView
             android:id="@+id/bookCover"

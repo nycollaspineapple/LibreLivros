@@ -21,6 +21,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
+import androidx.navigation.Navigation;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.nycollas.librelivros.R;
@@ -38,7 +39,7 @@ public class PdfReaderFragment extends Fragment {
 
     private TextView textPageCounter;
     private EditText editPage;
-    private ImageButton btnJump;
+    private ImageButton btnJump, btnBack;
     private int totalPages = 0;
     private SharedPreferences sharedPreferences;
 
@@ -57,6 +58,7 @@ public class PdfReaderFragment extends Fragment {
         textPageCounter = view.findViewById(R.id.textPageCounter);
         editPage = view.findViewById(R.id.editPage);
         btnJump = view.findViewById(R.id.btnJump);
+        btnBack = view.findViewById(R.id.btnBack);
 
         adapter = new PdfAdapter();
         pager.setAdapter(adapter);
@@ -77,6 +79,10 @@ public class PdfReaderFragment extends Fragment {
         });
 
         btnJump.setOnClickListener(v -> jumpToPage());
+        
+        btnBack.setOnClickListener(v -> {
+            Navigation.findNavController(v).popBackStack();
+        });
 
         new OpenPdfTask().execute();
 

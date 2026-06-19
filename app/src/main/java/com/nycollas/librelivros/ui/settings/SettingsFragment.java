@@ -30,7 +30,8 @@ public class SettingsFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         sharedPreferences = requireActivity().getSharedPreferences("Settings", Context.MODE_PRIVATE);
-        boolean isDarkMode = sharedPreferences.getBoolean("dark_mode", false);
+        // Default to true to match default dark mode behavior
+        boolean isDarkMode = sharedPreferences.getBoolean("dark_mode", true);
 
         // Set initial state without triggering the listener
         binding.switchTheme.setChecked(isDarkMode);

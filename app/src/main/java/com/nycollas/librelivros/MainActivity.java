@@ -23,7 +23,8 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         // Apply theme before super.onCreate to avoid flickering
         SharedPreferences sharedPreferences = getSharedPreferences("Settings", Context.MODE_PRIVATE);
-        boolean isDarkMode = sharedPreferences.getBoolean("dark_mode", false);
+        // Changed default to true to make dark mode the default
+        boolean isDarkMode = sharedPreferences.getBoolean("dark_mode", true);
         int targetMode = isDarkMode ? AppCompatDelegate.MODE_NIGHT_YES : AppCompatDelegate.MODE_NIGHT_NO;
         
         if (AppCompatDelegate.getDefaultNightMode() != targetMode) {

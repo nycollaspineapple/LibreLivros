@@ -9,6 +9,7 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.widget.SearchView;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -21,6 +22,7 @@ import com.nycollas.librelivros.network.RetrofitClient;
 import com.nycollas.librelivros.storage.LocalBookStorage;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import retrofit2.Call;
@@ -44,6 +46,7 @@ public class OnlineLibraryFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         setupRecyclerView();
+        setupSearchView();
         
         // Setup Swipe to Refresh color
         binding.swipeRefresh.setColorSchemeResources(R.color.primaryGreen);
@@ -90,10 +93,27 @@ public class OnlineLibraryFragment extends Fragment {
         });
     }
 
+    private void setupSearchView() {
+        binding.searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
+            @Override
+            public boolean onQueryTextSubmit(String query) {
+                adapter.filter(query);
+                return false;
+            }
+
+            @Override
+            public boolean onQueryTextChange(String newText) {
+                adapter.filter(newText);
+                return false;
+            }
+        });
+    }
+
     private void fetchBooksFromApi() {
         if (binding == null) return;
         
-        // Show centered green loading bar
+        // Show indicators
+        binding.swipeRefresh.setRefreshing(true);
         binding.loadingApi.setVisibility(View.VISIBLE);
         binding.textEmpty.setVisibility(View.GONE);
 
@@ -107,9 +127,17 @@ public class OnlineLibraryFragment extends Fragment {
 
                 if (response.isSuccessful() && response.body() != null) {
                     List<Book> books = response.body();
+                    
+                    // Alphabetical sorting by title
+                    Collections.sort(books, (b1, b2) -> {
+                        if (b1.getTitle() == null) return 1;
+                        if (b2.getTitle() == null) return -1;
+                        return b1.getTitle().compareToIgnoreCase(b2.getTitle());
+                    });
+
                     onlineBooks.clear();
                     onlineBooks.addAll(books);
-                    adapter.notifyDataSetChanged();
+                    adapter.updateList(onlineBooks); // Important to update the filter base
 
                     if (onlineBooks.isEmpty()) {
                         binding.textEmpty.setVisibility(View.VISIBLE);
@@ -127,6 +155,7 @@ public class OnlineLibraryFragment extends Fragment {
                 
                 binding.swipeRefresh.setRefreshing(false);
                 binding.loadingApi.setVisibility(View.GONE);
+                Log.e(TAG, "Connection Failure: " + t.getMessage());
                 binding.textEmpty.setVisibility(View.VISIBLE);
                 binding.textEmpty.setText("Falha na conexão. Verifique sua internet.");
             }

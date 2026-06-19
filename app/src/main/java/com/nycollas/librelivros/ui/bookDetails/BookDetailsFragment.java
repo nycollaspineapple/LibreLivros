@@ -34,20 +34,24 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class BookDetailsFragment extends Fragment {
 
     private View progressContainer;
+    private View downloadContainer;
     private TextView textProgress;
     private TextView textPageStats;
+    private TextView textDownloadSize;
     private LinearProgressIndicator readingProgress;
     private LinearProgressIndicator downloadProgress;
-    private ImageButton readBtn, downloadBtn, deleteBtn;
+    private ImageButton readBtn, downloadBtn, deleteBtn, btnCancelDownload;
     
     private String currentFilePath;
     private String currentSource;
+    private volatile boolean isDownloadCancelled = false;
 
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
@@ -59,22 +63,26 @@ public class BookDetailsFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_book_details, container, false);
 
+        // Bind Views
         TextView titleView = view.findViewById(R.id.title);
         TextView authorView = view.findViewById(R.id.author);
         TextView pagesView = view.findViewById(R.id.pages);
         ImageView coverView = view.findViewById(R.id.bookCover);
         
         progressContainer = view.findViewById(R.id.progressContainer);
+        downloadContainer = view.findViewById(R.id.downloadContainer);
         textProgress = view.findViewById(R.id.textProgress);
         textPageStats = view.findViewById(R.id.textPageStats);
+        textDownloadSize = view.findViewById(R.id.textDownloadSize);
         readingProgress = view.findViewById(R.id.readingProgress);
         downloadProgress = view.findViewById(R.id.downloadProgress);
+        btnCancelDownload = view.findViewById(R.id.btnCancelDownload);
 
         readBtn = view.findViewById(R.id.readButton);
         downloadBtn = view.findViewById(R.id.downloadButton);
         deleteBtn = view.findViewById(R.id.deleteButton);
 
-        Bundle bundle = getArguments();
+        final Bundle bundle = getArguments();
         if (bundle != null) {
             String title = bundle.getString("title");
             String author = bundle.getString("author");
@@ -102,8 +110,17 @@ public class BookDetailsFragment extends Fragment {
             updateActionButtons("local".equals(currentSource));
         }
 
-        downloadBtn.setOnClickListener(v -> downloadBook(bundle));
+        downloadBtn.setOnClickListener(v -> {
+            if (bundle != null) downloadBook(bundle);
+        });
+
         deleteBtn.setOnClickListener(v -> deleteBook());
+
+        btnCancelDownload.setOnClickListener(v -> {
+            isDownloadCancelled = true;
+            Toast.makeText(getContext(), "Download cancelado", Toast.LENGTH_SHORT).show();
+        });
+        
         readBtn.setOnClickListener(v -> {
             if (currentFilePath != null) {
                 Bundle readBundle = new Bundle();
@@ -127,18 +144,28 @@ public class BookDetailsFragment extends Fragment {
         }
     }
 
-    private void downloadBook(Bundle args) {
+    private void downloadBook(final Bundle args) {
         if (args == null) return;
-        String pdfUrl = args.getString("pdfUrl");
-        String title = args.getString("title");
+        final String pdfUrl = args.getString("pdfUrl");
+        final String title = args.getString("title");
+        final String author = args.getString("author");
+        final String cover = args.getString("cover");
+        final String pages = args.getString("pages");
 
         if (pdfUrl == null || pdfUrl.isEmpty() || title == null) {
             Toast.makeText(getContext(), "Dados de download inválidos", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        downloadProgress.setVisibility(View.VISIBLE);
+        final Context context = getContext();
+        if (context == null) return;
+
+        isDownloadCancelled = false;
+        downloadContainer.setVisibility(View.VISIBLE);
         downloadProgress.setProgress(0);
+        textDownloadSize.setText("Calculando...");
+
+        final File file = new File(context.getFilesDir(), title.replaceAll("[^a-zA-Z0-9.-]", "_") + ".pdf");
 
         executor.execute(() -> {
             try {
@@ -146,19 +173,40 @@ public class BookDetailsFragment extends Fragment {
                 HttpURLConnection connection = (HttpURLConnection) url.openConnection();
                 connection.connect();
 
-                int fileLength = connection.getContentLength();
-                File file = new File(requireContext().getFilesDir(), title.replaceAll("[^a-zA-Z0-9.-]", "_") + ".pdf");
+                final int fileLength = connection.getContentLength();
+                final double totalMb = fileLength / (1024.0 * 1024.0);
+                
                 InputStream input = connection.getInputStream();
                 FileOutputStream output = new FileOutputStream(file);
 
                 byte[] data = new byte[4096];
                 long total = 0;
                 int count;
+                
                 while ((count = input.read(data)) != -1) {
+                    if (isDownloadCancelled) {
+                        output.close();
+                        input.close();
+                        if (file.exists()) file.delete(); 
+                        mainHandler.post(() -> {
+                            if (isAdded()) downloadContainer.setVisibility(View.GONE);
+                        });
+                        return;
+                    }
+
                     total += count;
+                    final long currentTotal = total;
+                    final double currentMb = currentTotal / (1024.0 * 1024.0);
+                    
                     if (fileLength > 0) {
-                        int progress = (int) (total * 100 / fileLength);
-                        mainHandler.post(() -> downloadProgress.setProgress(progress));
+                        final int progress = (int) (currentTotal * 100 / fileLength);
+                        final String progressText = String.format(Locale.US, "%.1f MB / %.1f MB", currentMb, totalMb);
+                        mainHandler.post(() -> {
+                            if (isAdded()) {
+                                downloadProgress.setProgress(progress);
+                                textDownloadSize.setText(progressText);
+                            }
+                        });
                     }
                     output.write(data, 0, count);
                 }
@@ -167,27 +215,29 @@ public class BookDetailsFragment extends Fragment {
                 input.close();
 
                 mainHandler.post(() -> {
-                    downloadProgress.setVisibility(View.GONE);
+                    if (!isAdded()) return;
+                    
+                    downloadContainer.setVisibility(View.GONE);
                     currentFilePath = file.getAbsolutePath();
                     currentSource = "local";
                     
-                    List<Book> localBooks = LocalBookStorage.load(requireContext());
-                    localBooks.add(new Book(
-                            title,
-                            args.getString("author"),
-                            args.getString("cover"),
-                            args.getString("pages"),
-                            currentFilePath
-                    ));
-                    LocalBookStorage.save(requireContext(), localBooks);
+                    List<Book> localBooks = LocalBookStorage.load(context);
+                    localBooks.add(new Book(title, author, cover, pages, currentFilePath));
+                    LocalBookStorage.save(context, localBooks);
                     
+                    updateActionButtons(true);
+                    updateReadingProgress();
                     showDownloadFinishedPopup();
                 });
 
             } catch (Exception e) {
+                if (file.exists()) file.delete();
+                final String errorMsg = e.getMessage() != null ? e.getMessage() : "Erro desconhecido";
                 mainHandler.post(() -> {
-                    downloadProgress.setVisibility(View.GONE);
-                    Toast.makeText(getContext(), "Erro no download: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    if (isAdded()) {
+                        downloadContainer.setVisibility(View.GONE);
+                        Toast.makeText(context, "Erro no download: " + errorMsg, Toast.LENGTH_SHORT).show();
+                    }
                 });
             }
         });
@@ -198,7 +248,6 @@ public class BookDetailsFragment extends Fragment {
                 .setTitle("Download Concluído")
                 .setMessage("Seu livro já foi baixado e pode ser acessado pela tela Meus Livros")
                 .setPositiveButton("OK", (dialog, which) -> {
-                    // Navigate back to library as requested
                     Navigation.findNavController(requireView()).navigate(R.id.navigation_onlinelibrary);
                 })
                 .setCancelable(false)
@@ -217,7 +266,6 @@ public class BookDetailsFragment extends Fragment {
                     requireActivity().getSharedPreferences("ReaderProgress", Context.MODE_PRIVATE).edit().remove(currentFilePath).apply();
                     
                     Toast.makeText(getContext(), "Livro excluído", Toast.LENGTH_SHORT).show();
-                    // Navigate back to My Books as requested
                     Navigation.findNavController(requireView()).navigate(R.id.navigation_mybooks);
                 })
                 .setNegativeButton("Cancelar", null)
